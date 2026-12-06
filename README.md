@@ -12,7 +12,7 @@ as a skeleton; some disintegrate in a green flash. It runs on energy cells, made
 battery. And somewhere in a pawn shop display case, a child's unfinished ray pistol from 1954 is still waiting for its
 two amps.
 
-Version **0.5.2** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `RetroRayGun` · Workshop: [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
+Version **0.5.3** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `RetroRayGun` · Workshop: [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
 
 <!-- in-game animation: coming -->
 
@@ -294,9 +294,9 @@ Full details, with the game code each point was checked against (in French): [do
 
 ## Languages
 
-English, French, Spanish (also for Mexico and Chile), Brazilian Portuguese, Russian, Simplified Chinese. The last four
-are AI translations: corrections welcome. Any missing line stays in English. Some Chinese
-characters do not show: the game's font lacks them.
+English, French, Spanish (also for Mexico, Chile and Argentina), Brazilian Portuguese, Russian, Simplified Chinese.
+The last four are AI translations: corrections welcome. Any missing line stays in English. Some Chinese characters do
+not show: the game's font lacks them.
 
 ## FAQ
 

@@ -95,8 +95,8 @@ local function json_keys(path)
     return t
 end
 local TR = MEDIA .. "/lua/shared/Translate/"
--- Langues livrées (décembre 2026) : EN, FR, puis ES (copié dans ES_MX et ES_CL), PTBR, RU, CN.
-local LANGS = { "EN", "FR", "ES", "ES_MX", "ES_CL", "PTBR", "RU", "CN" }
+-- Langues livrées (décembre 2026) : EN, FR, puis ES (copié dans ES_MX, ES_CL et AR), PTBR, RU, CN.
+local LANGS = { "EN", "FR", "ES", "ES_MX", "ES_CL", "AR", "PTBR", "RU", "CN" }
 local function translated(file, key)
     for _, lang in ipairs(LANGS) do
         if not json_keys(TR .. lang .. "/" .. file .. ".json")[key] then return false end
@@ -165,7 +165,7 @@ assert(en and en:find('in pencil: \\"2 amps\\"', 1, true), "infobulle EN : « 2 
 assert(fr and fr:find("au crayon : « 2 amplis »", 1, true), "infobulle FR : « 2 amplis » au crayon")
 -- Le ruban dans les autres langues (CN : « 扬声器 » est le nom chinois du jeu pour Base.Amplifier).
 for lang, note in pairs({ ES = '\\"2 amplis\\"', ES_MX = '\\"2 amplis\\"', ES_CL = '\\"2 amplis\\"',
-                          PTBR = '\\"2 amplis\\"', RU = "«2 усилка»", CN = '\\"2个扬声器\\"' }) do
+                          AR = '\\"2 amplis\\"', PTBR = '\\"2 amplis\\"', RU = "«2 усилка»", CN = '\\"2个扬声器\\"' }) do
     assert(read(TR .. lang .. "/Tooltip.json"):find(note, 1, true), "infobulle " .. lang .. " : la note du ruban " .. note)
 end
 for _, f in ipairs({ "ItemName", "Recipes", "Tooltip", "Sandbox", "UI" }) do

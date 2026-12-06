@@ -288,13 +288,13 @@ Le jeu affiche le mod dans sa langue ; une phrase qui manque reste en anglais. V
 |---|---|---|
 | Anglais | EN | `EN/` (`ItemName`, `Recipes`, `Tooltip`, `Sandbox`, et `UI` pour l'écran de chargement) |
 | Français | FR | `FR/` (mêmes fichiers, plus `Mod.json`) |
-| Espagnol | ES, ES_MX, ES_CL | `ES/`, copié tel quel dans `ES_MX/` et `ES_CL/` ; plus `Mod.json` |
+| Espagnol | ES, ES_MX, ES_CL, AR | `ES/`, copié tel quel dans `ES_MX/`, `ES_CL/` et `AR/` ; plus `Mod.json` |
 | Portugais du Brésil | PTBR | `PTBR/` ; plus `Mod.json` |
 | Russe | RU | `RU/` ; plus `Mod.json` |
 | Chinois simplifié | CN | `CN/` ; plus `Mod.json` |
 
 - les traductions espagnole, portugaise, russe et chinoise sont faites par IA, annoncées comme telles ;
-- l'espagnol du Mexique et du Chili (`ES_MX`, `ES_CL`) ne reprend pas `ES` tout seul : sans la copie, ces joueurs
+- l'espagnol du Mexique, du Chili et d'Argentine (`ES_MX`, `ES_CL`, `AR`) ne reprend pas `ES` tout seul : sans la copie, ces joueurs
   verraient l'anglais ;
 - `Mod.json` traduit la description dans la liste des mods ; le nom reste « Knox Retro Ray Gun » ;
 - le jeu prend lui-même ses polices russe et chinoise ; sa police chinoise n'a pas tous les caractères simplifiés :

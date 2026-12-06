@@ -12,7 +12,7 @@ une jambe, et le laisse en squelette ; certains se désintègrent dans un éclai
 d'énergie, faites avec la charge d'une pile ou d'une batterie de voiture. Et, dans la vitrine d'un prêteur sur gages,
 le pistolet à rayons inachevé d'un enfant de 1954 attend encore ses deux amplis.
 
-Version **0.5.2** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `RetroRayGun` · Workshop : [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
+Version **0.5.3** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `RetroRayGun` · Workshop : [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
 
 <!-- in-game animation: coming -->
 
@@ -309,9 +309,9 @@ Le détail, avec le code du jeu qui prouve chaque point : [docs/technique.md](do
 
 ## Langues
 
-Anglais, français, espagnol (aussi pour le Mexique et le Chili), portugais du Brésil, russe, chinois simplifié. Les
-quatre dernières sont traduites par IA : corrections bienvenues. Une phrase qui manque reste en anglais. Certains
-caractères chinois ne s'affichent pas : la police du jeu ne les a pas.
+Anglais, français, espagnol (aussi pour le Mexique, le Chili et l'Argentine), portugais du Brésil, russe, chinois
+simplifié. Les quatre dernières sont traduites par IA : corrections bienvenues. Une phrase qui manque reste en
+anglais. Certains caractères chinois ne s'affichent pas : la police du jeu ne les a pas.
 
 ## Questions fréquentes
 

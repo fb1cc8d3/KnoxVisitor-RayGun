@@ -4,6 +4,23 @@ Chaque version correspond à une itération : modifications, puis test en jeu. L
 
 Légende des tests : ✅ vérifié en jeu · ❌ problème trouvé · ⏳ pas encore testé
 
+## 0.5.3 — 06/12/2026
+
+**L'espagnol aussi pour l'Argentine.** Un joueur dont le jeu est en espagnol d'Argentine voyait le mod en anglais. La
+langue « Español (Argentina) » du jeu (`AR`) ne reprend pas l'espagnol d'elle-même : son `language.json` n'a pas de
+clé `base`, comme `ES_MX` et `ES_CL`, que le mod recopie déjà. Il manquait le dossier `AR`. Trouvé par pz-modkit
+(`check_translations`), corrigé par son outil `fix_translations`. Rien d'autre ne change, ni dans le monde ni dans une
+partie en cours.
+
+- `Translate/AR/` : copie exacte de `ES` (6 fichiers), comme `ES_MX` et `ES_CL`.
+- `dev/test_1954.lua` : `AR` dans les langues contrôlées (mêmes clés, note du ruban).
+- README (langues), `docs/technique.md`, `docs/developper.md`, `docs/sources.md`, `workshop.txt`.
+
+**Tests** :
+
+- Hors jeu ✅ : `dev/test_1954.lua`, 21 cas.
+- En jeu ⏳ : pas encore essayé avec un jeu en espagnol d'Argentine.
+
 ## 0.5.2 — 05/12/2026
 
 **Le soir du 05/12/2026, le pistolet lui-même** (0.5.2, serveur dédié local, deux jeux sur le même Mac) : ✅ il tue

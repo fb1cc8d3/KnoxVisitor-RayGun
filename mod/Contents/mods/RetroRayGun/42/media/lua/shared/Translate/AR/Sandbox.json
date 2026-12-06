@@ -1,0 +1,11 @@
+{
+    "Sandbox_RetroRayGun": "Knox Retro Ray Gun",
+    "Sandbox_RetroRayGun_OneHitKill": "Un disparo mata a un zombi",
+    "Sandbox_RetroRayGun_OneHitKill_tooltip": "Un disparo de la pistola de rayos que acierta mata al zombi, sea cual sea su salud, incluso en un brazo o una pierna. Los disparos cuyo daño ignora el juego (opción \"Probabilidad de daño al usar armas de fuego\") no matan. Desactivado: la pistola de rayos hace su daño normal.",
+    "Sandbox_RetroRayGun_DisintegrateChance": "Probabilidad de desintegración (%%)",
+    "Sandbox_RetroRayGun_DisintegrateChance_tooltip": "Con \"Un disparo mata a un zombi\": probabilidad de que un zombi muerto por el rayo caiga con el efecto de desintegración (destello y chisporroteo más largos). Sin esa opción: probabilidad de que un disparo de la pistola de rayos que hiere a un zombi lo mate en el acto; los disparos cuyo daño ignora el juego (opción \"Probabilidad de daño al usar armas de fuego\") nunca desintegran. Los zombis muertos por el rayo siempre se convierten en esqueletos.",
+    "Sandbox_RetroRayGun_DamageMultiplier": "Multiplicador de daño de la pistola de rayos",
+    "Sandbox_RetroRayGun_DamageMultiplier_tooltip": "Multiplica el daño de la pistola de rayos y de la pistola de rayos de 1954. 1 = normal. Las pistolas que ya existen se actualizan al empuñarlas. Con \"Un disparo mata a un zombi\", no cambia nada contra los zombis.",
+    "Sandbox_RetroRayGun_LootMultiplier": "Multiplicador de botín de la pistola de rayos",
+    "Sandbox_RetroRayGun_LootMultiplier_tooltip": "Multiplica la frecuencia con la que se encuentran la pistola de rayos, la pistola de rayos de 1954 sin terminar, las células de energía, sus cajas y la revista de la pistola de rayos. No cambia las células ni la caja que aparecen junto a una pistola de rayos. 0 = nunca, 1 = normal."
+}
