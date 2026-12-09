@@ -128,18 +128,38 @@ end
 -- on peut pousser en visant (zombie trop près, CombatManager.calculateAttackVars).
 RRG.KILL_HEALTH = 0.0001
 
+-- Zombies tués envoyés au tueur (0.5.4). Quand le jeu du tireur n'applique pas lui-même le tir mortel, c'est le
+-- serveur qui tue et compte le zombie dans les tués du joueur ; le jeu du joueur ne compte que les zombies qu'il tue lui-même et ne reçoit le compte du serveur
+-- qu'à la connexion (ConnectedPacket) : sans cet envoi, l'écran du personnage (« Zombies tués ») oubliait ces zombies
+-- jusqu'à la reconnexion (banc de pz-modkit du 09/12/2026, même mécanisme vérifié avec le Ray Saber : 3 sur le
+-- serveur, 1 chez le joueur). Serveur seulement : en solo, le jeu compte lui-même. Chez le joueur
+-- (client/RetroRayGun/RRG_KillsClient.lua), jamais en baisse.
+RRG.CMD_KILLS = "kills"
+
+function RRG.sendKills(character)
+    if not isServer() or character == nil or not instanceof(character, "IsoPlayer") then return end
+    sendServerCommand(character, "RetroRayGun", RRG.CMD_KILLS, { n = character:getZombieKills() })
+end
+
+function RRG.receiveKills(player, args)
+    local n = type(args) == "table" and tonumber(args.n) or nil
+    if player == nil or n == nil or n <= player:getZombieKills() then return false end
+    player:setZombieKills(n)
+    return true
+end
+
 -- Zombies dont la santé a été descendue : zombie → santé d'avant le tir. Pas de next() en Kahlua :
 -- on tient le compte nous-mêmes.
 local doomed = {}
 local doomedCount = 0
 
-local function doom(zombie)
+local function doom(zombie, attacker)
     local health = zombie:getHealth()
     if health <= RRG.KILL_HEALTH then return end -- déjà presque mort : rien à faire
     -- Deux tirs avant le tick : on garde la santé d'avant le PREMIER tir.
     if doomed[zombie] == nil then
         doomedCount = doomedCount + 1
-        doomed[zombie] = health
+        doomed[zombie] = { health = health, attacker = attacker }
     end
     zombie:setHealth(RRG.KILL_HEALTH)
 end
@@ -204,7 +224,7 @@ local function onWeaponHitCharacter(attacker, target, weapon, damage)
         -- Chaque tir du rayon refait le tirage (le même de tous les côtés en multijoueur).
         md.RRG_disintegrated = lucky or nil
         local before = target:getHealth()
-        doom(target)
+        doom(target, attacker)
         debugLog(string.format("one-hit kill: health %.2f -> %.4f, disintegrated=%s",
             before, target:getHealth(), tostring(lucky)))
         return
@@ -223,14 +243,16 @@ end
 local function restoreIgnored()
     if doomedCount == 0 then return end
     local list = {}
-    for zombie, health in pairs(doomed) do
-        table.insert(list, { zombie = zombie, health = health })
+    for zombie, d in pairs(doomed) do
+        table.insert(list, { zombie = zombie, health = d.health, attacker = d.attacker })
     end
     doomed = {}
     doomedCount = 0
     for _, e in ipairs(list) do
         local zombie = e.zombie
-        if not zombie:isDead() and healthUnchanged(zombie) then
+        if zombie:isDead() then
+            RRG.sendKills(e.attacker)   -- 0.5.4 : le tueur voit ce zombie dans ses tués
+        elseif healthUnchanged(zombie) then
             zombie:setHealth(e.health)
             -- Là où le jeu décide de la mort (solo, serveur), le tir raté n'a rien désintégré.
             -- Pas chez un joueur en multijoueur : la mort envoyée par le serveur peut arriver après
@@ -274,6 +296,7 @@ local function disintegratePending()
                 end
                 debugLog(string.format("disintegrate: health %.2f before the shot, %.2f after", p.health, now))
                 zombie:Kill(p.weapon, p.attacker)
+                RRG.sendKills(p.attacker)   -- 0.5.4 : sur un serveur, le tueur voit ce zombie dans ses tués
             else
                 debugLog(string.format("disintegrate left to the side that controls this zombie (health %.2f before, %.2f after)", p.health, now))
             end

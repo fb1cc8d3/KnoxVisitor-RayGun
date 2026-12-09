@@ -12,7 +12,7 @@ as a skeleton; some disintegrate in a green flash. It runs on energy cells, made
 battery. And somewhere in a pawn shop display case, a child's unfinished ray pistol from 1954 is still waiting for its
 two amps.
 
-Version **0.5.3** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `RetroRayGun` · Workshop: [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
+Version **0.5.4** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `RetroRayGun` · Workshop: [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
 
 <!-- in-game animation: coming -->
 

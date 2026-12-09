@@ -73,6 +73,8 @@ local ray = { getFullType = function() return "RetroRayGun.RayGun" end }
 local axe = { getFullType = function() return "Base.Axe" end }
 
 local EFFECT = arg[1] or "mod/Contents/mods/RetroRayGun/42/media/lua/shared/RetroRayGun/RRG_Effect.lua"
+SENT = {}   -- 0.5.4 : commandes envoyées par le serveur (nombre de zombies tués au tueur)
+function sendServerCommand(p, module, command, args) table.insert(SENT, { p = p, m = module, c = command, a = args }) end
 dofile(EFFECT)
 
 -- Effets visuels (lua/client/RetroRayGun/RRG_ClientFX.lua) : on note seulement l'appel.
@@ -399,5 +401,33 @@ SandboxVars.RetroRayGun.DisintegrateChance = nil
 ok("coup de crosse ou coup de pied, arme à rayon en main (solo, serveur, tireur ; en visant ou non ; pistolet de 1954 ; "
     .. "option désactivée) : santé jamais touchée, pas de marque (celle d'un tir d'avant effacée), pas de squelette ni de "
     .. "désintégration ; un tir juste après tue")
+
+-- 0.5.4 : sur le serveur, le tueur reçoit son nombre de zombies tués (son jeu ne le voyait qu'à la reconnexion) ;
+-- rien pour un tir ignoré ni en solo ; chez le joueur, le compte du serveur est repris, jamais en baisse.
+SandboxVars.RetroRayGun.OneHitKill = true; SandboxVars.RetroRayGun.DisintegrateChance = 0
+SERVER, CLIENT = true, false
+SENT = {}
+local kz = Zombie(2.2)
+hit(kz, 0.9, true)
+tick()
+assert(kz.dead, "tué sur le serveur")
+local got = nil
+for _, s in ipairs(SENT) do if s.c == "kills" then got = s end end
+assert(got and got.p == player and got.m == "RetroRayGun" and got.a.n == player:getZombieKills(), "compte envoyé au tueur")
+SENT = {}
+local kmiss = Zombie(2.2); hit(kmiss, 0.9, false); tick()
+for _, s in ipairs(SENT) do assert(s.c ~= "kills", "tir ignoré : rien envoyé") end
+SERVER = false
+local ksolo = Zombie(2.2); hit(ksolo, 0.9, true); tick()
+assert(ksolo.dead and #SENT == 0, "solo : rien envoyé")
+local me = { k = 2 }
+function me:getZombieKills() return self.k end
+function me:setZombieKills(v) self.k = v end
+assert(RetroRayGun.receiveKills(me, { n = 6 }) and me.k == 6, "le joueur reprend le compte du serveur")
+assert(not RetroRayGun.receiveKills(me, { n = 4 }) and me.k == 6, "jamais en baisse")
+assert(not RetroRayGun.receiveKills(nil, { n = 9 }) and not RetroRayGun.receiveKills(me, { n = "x" }), "entrée invalide ignorée")
+SandboxVars.RetroRayGun.OneHitKill = nil; SandboxVars.RetroRayGun.DisintegrateChance = nil
+ok("serveur : nombre de zombies tués envoyé au tueur après un tir mortel (rien si le tir est ignoré, rien en solo) ; "
+    .. "joueur : compte repris, jamais en baisse")
 
 print("test_effect : " .. n .. " cas OK")

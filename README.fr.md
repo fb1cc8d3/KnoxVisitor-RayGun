@@ -12,7 +12,7 @@ une jambe, et le laisse en squelette ; certains se désintègrent dans un éclai
 d'énergie, faites avec la charge d'une pile ou d'une batterie de voiture. Et, dans la vitrine d'un prêteur sur gages,
 le pistolet à rayons inachevé d'un enfant de 1954 attend encore ses deux amplis.
 
-Version **0.5.3** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `RetroRayGun` · Workshop : [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
+Version **0.5.4** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `RetroRayGun` · Workshop : [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
 
 <!-- in-game animation: coming -->
 

@@ -3,5 +3,5 @@ id=RetroRayGun
 description=A 1950s-style ray gun you can build or find. One shot that lands kills a zombie (sandbox option), and zombies killed by the ray turn into skeletons. Also a child's unfinished 1954 ray pistol, to find and finish with two amplifiers. Goes with the optional mod Knox Visitor, where the visitors carry their own, better version.
 poster=poster.png
 icon=icon.png
-modversion=0.5.3
+modversion=0.5.4
 versionMin=42.22

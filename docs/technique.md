@@ -19,6 +19,7 @@ et change le zombie en squelette au moment de sa mort.
 | `scripts/RetroRayGun/RRG_Models.txt`, `RRG_Sounds.txt` | modèles 3D (points d'attache) et sons |
 | `lua/shared/RetroRayGun/RRG_Effect.lua` | effet du rayon (un tir tue, squelette, désintégration), précision des anciens pistolets, multiplicateur de dégâts |
 | `lua/client/RetroRayGun/RRG_ClientFX.lua` | éclairs verts et crépitement de la mort |
+| `lua/client/RetroRayGun/RRG_KillsClient.lua` | multijoueur : reçoit du serveur le nombre de zombies tués du tireur (0.5.4) |
 | `lua/server/RetroRayGun/RRG_Loot.lua` | butin |
 | `sandbox-options.txt` | les 4 options de partie |
 
@@ -74,7 +75,14 @@ et change le zombie en squelette au moment de sa mort.
      refait à chaque tir ; en multijoueur, il ne dépend que du zombie et donne donc le même résultat à chaque tir
      (voir « Tirage de la désintégration »). Un tir ignoré efface son résultat, là où le jeu décide de la mort (solo,
      serveur).
-  6. Banc d'essai : `dev/test_effect.lua` (santé 0,5 à 3,8, bras ou jambe, corps, tête, dégâts minuscules, tirs
+  6. **Le compte du tireur en multijoueur (0.5.4)** : quand le jeu du tireur n'applique pas lui-même le tir, c'est
+     le serveur qui tue et compte le zombie (`getZombieKills()`) ; le jeu du tireur ne reçoit ce compte qu'à la
+     connexion (`ConnectedPacket`) : l'écran du personnage (« Zombies tués ») pouvait oublier ces zombies jusqu'à
+     la reconnexion. À l'image suivante,
+     si le zombie est mort, le serveur envoie au tireur son compte (`RRG.sendKills`, commande `kills`, aussi
+     après une désintégration) et son jeu le pose avec `setZombieKills` s'il est plus grand
+     (`RRG_KillsClient.lua`). En solo, le jeu compte lui-même.
+  7. Banc d'essai : `dev/test_effect.lua` (santé 0,5 à 3,8, bras ou jambe, corps, tête, dégâts minuscules, tirs
      ignorés, deux tirs, autre arme, côté joueur et côté serveur du multijoueur, option désactivée ; depuis la
      0.5.2, un autre joueur, le même tirage chez le tireur et au serveur, le coup de crosse). Voir
      [essais.md](essais.md).

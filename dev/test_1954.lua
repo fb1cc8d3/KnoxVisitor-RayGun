@@ -422,6 +422,8 @@ end
 local function weapon(t) return { getFullType = function() return t end } end
 local W1954, WRAY, WAXE, WCAP = weapon("RetroRayGun.RayPistol1954"), weapon("RetroRayGun.RayGun"), weapon("Base.Axe"),
     weapon("Base.Revolver_CapGun")
+SENT = {}   -- 0.5.4 : commandes envoyées par le serveur (nombre de zombies tués au tueur)
+function sendServerCommand(p, module, command, args) table.insert(SENT, { p = p, m = module, c = command, a = args }) end
 dofile(MEDIA .. "/lua/shared/RetroRayGun/RRG_Effect.lua")
 local RRG = RetroRayGun
 local fx = {}

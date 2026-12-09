@@ -4,6 +4,25 @@ Chaque version correspond à une itération : modifications, puis test en jeu. L
 
 Légende des tests : ✅ vérifié en jeu · ❌ problème trouvé · ⏳ pas encore testé
 
+## 0.5.4 — 09/12/2026
+
+**Les zombies tués au pistolet à rayons comptent tout de suite en multijoueur.** Sur un serveur, quand le jeu du joueur n'applique pas lui-même le coup mortel, c'est le serveur qui tue le zombie : il le comptait bien, mais l'écran du personnage (« Zombies tués ») du joueur ne l'apprenait qu'à sa prochaine connexion. Vu une fois sur le banc de pz-modkit, au milieu de 45 zombies : 3 tués pour le serveur, 1 dans le jeu du joueur (celui de la batte de baseball). Ailleurs (20 coups : joueur seul, autre joueur à côté, 40 zombies autour), le jeu appliquait le coup et comptait lui-même ; le correctif ne change rien quand les deux comptes sont déjà égaux. Trouvé en ré-essayant la série Knox avec la dernière version de pz-modkit ; sa règle `kills-not-sent` (0.5.46) le repère maintenant. Rien ne change dans le monde, ni en solo : une partie en cours prend la version telle quelle.
+
+- `RRG_Effect.lua` : le tir mortel retient le tireur (`doom(zombie, attacker)`) ; à l'image suivante, si le zombie
+  est mort, `RRG.sendKills` envoie au tireur son nombre de tués (`sendServerCommand`, module `RetroRayGun`, commande
+  `kills`), aussi après une désintégration (`disintegratePending`). Serveur seulement.
+- `client/RetroRayGun/RRG_KillsClient.lua` (nouveau) : `RRG.receiveKills` pose ce nombre avec `setZombieKills`,
+  seulement s'il est plus grand (jamais vers le bas).
+- `docs/technique.md` : étape 6 du tir mortel.
+- `dev/test_effect.lua` : nouveau cas 20 (le tireur reçoit son nombre) ; `dev/test_1954.lua` adapté.
+
+**Tests** :
+
+- Hors jeu ✅ : `dev/test_effect.lua`, 20 cas ; `dev/test_1954.lua`, 21 cas.
+- En jeu ⏳ : le banc ne sait pas viser ; le même mécanisme est vérifié en jeu avec le Ray Saber 0.2.8 et la Lame du
+  Visiteur (Knox Visitor 0.5.7). Rechargement, fabrication, lecture du magazine et butin revérifiés en jeu le 09/12/2026 (serveur
+  dédié, 42.22.2) ✅.
+
 ## 0.5.3 — 06/12/2026
 
 **L'espagnol aussi pour l'Argentine.** Un joueur dont le jeu est en espagnol d'Argentine voyait le mod en anglais. La
