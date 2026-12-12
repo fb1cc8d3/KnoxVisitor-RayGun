@@ -36,6 +36,11 @@
 RetroRayGun = RetroRayGun or {}
 local RRG = RetroRayGun
 
+-- Millisecondes pendant lesquelles un tir marque le zombie (RRG_rayHit) : la mort qu'il provoque arrive dans
+-- l'image qui suit, chez le serveur comme dans le jeu du tireur. Passé ce délai la marque est périmée : un
+-- zombie qui meurt ensuite d'autre chose (incendie, voiture, un autre zombie) ne devient pas un squelette.
+RRG.RAY_HIT_MS = 4000
+
 RRG.WEAPON = "RetroRayGun.RayGun"
 RRG.PISTOL_1954 = "RetroRayGun.RayPistol1954"
 RRG.RAY_WEAPONS = { [RRG.WEAPON] = true, [RRG.PISTOL_1954] = true }
@@ -198,7 +203,7 @@ local function onWeaponHitCharacter(attacker, target, weapon, damage)
         -- « kill » du rayon.
         if target:hasModData() then
             local md = target:getModData()
-            if md.RRG_rayHit then md.RRG_rayHit = nil end
+            if md.RRG_rayHit then md.RRG_rayHit = nil; md.RRG_rayHitAt = nil end
             if md.RRG_disintegrated then md.RRG_disintegrated = nil end
         end
         if shove then
@@ -210,6 +215,7 @@ local function onWeaponHitCharacter(attacker, target, weapon, damage)
 
     local md = target:getModData()
     md.RRG_rayHit = true
+    md.RRG_rayHitAt = getTimestampMs()   -- 0.5.5 : la marque expire (RRG.RAY_HIT_MS)
 
     local chance = tonumber(RRG.sandbox("DisintegrateChance", 10)) or 10
     -- Option coupée, la désintégration tue vraiment, et un seul côté la décide (celui qui contrôle le
@@ -260,7 +266,10 @@ local function restoreIgnored()
             if isClient() then
                 debugLog(string.format("one-hit kill: health back to %.2f on this client, the server decides", e.health))
             else
-                if zombie:hasModData() then zombie:getModData().RRG_disintegrated = nil end
+                if zombie:hasModData() then
+                    local md = zombie:getModData()
+                    md.RRG_disintegrated, md.RRG_rayHit, md.RRG_rayHitAt = nil, nil, nil   -- 0.5.5 : le tir n'a rien fait
+                end
                 debugLog(string.format("one-hit kill cancelled: the game ignored this shot's damage, health back to %.2f", e.health))
             end
         end
@@ -290,6 +299,7 @@ local function disintegratePending()
             if zombie:isLocal() then
                 local md = zombie:getModData()
                 md.RRG_rayHit = true
+                md.RRG_rayHitAt = getTimestampMs()
                 md.RRG_disintegrated = true
                 if instanceof(p.attacker, "IsoPlayer") then
                     p.attacker:setZombieKills(p.attacker:getZombieKills() + 1)
@@ -320,11 +330,16 @@ end
 -- Appelé au moment où le zombie meurt, avant que son cadavre soit créé.
 local function onZombieDead(zombie)
     local md = zombie:hasModData() and zombie:getModData() or nil
-    local disintegrated
+    local disintegrated, rayKill = nil, false
     if md and md.RRG_rayHit then
-        disintegrated = md.RRG_disintegrated == true
-        md.RRG_rayHit = nil
-        md.RRG_disintegrated = nil
+        local at = md.RRG_rayHitAt
+        -- 0.5.5 : une marque sans heure (partie d'avant) ou trop vieille ne compte plus : le zombie meurt d'autre chose
+        rayKill = at == nil or getTimestampMs() - at <= RRG.RAY_HIT_MS
+        if rayKill then disintegrated = md.RRG_disintegrated == true end
+        md.RRG_rayHit, md.RRG_disintegrated, md.RRG_rayHitAt = nil, nil, nil
+    end
+    if rayKill then
+        -- squelette : voir plus bas
     elseif killedByRemoteRay(zombie) then
         local chance = tonumber(RRG.sandbox("DisintegrateChance", 10)) or 10
         disintegrated = chance > 0 and rollPercent(zombie) < chance

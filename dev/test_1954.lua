@@ -376,6 +376,8 @@ local CLIENT, SERVER = false, false
 isClient = function() return CLIENT end
 isServer = function() return SERVER end
 ZombRand = function(n) return 0 end
+local G = { now = 0 }   -- 0.5.5 : l'heure réelle (getTimestampMs), avancée à chaque image
+getTimestampMs = function() return G.now end
 SandboxVars = { RetroRayGun = {} }
 local scriptItems = {}
 local function ScriptItem(min, max)

@@ -4,6 +4,34 @@ Chaque version correspond à une itération : modifications, puis test en jeu. L
 
 Légende des tests : ✅ vérifié en jeu · ❌ problème trouvé · ⏳ pas encore testé
 
+## 0.5.5 — 12/12/2026 (la marque du Rayon expire)
+
+Même défaut que dans Knox Visitor 0.5.9, corrigé le même jour : un zombie touché par un tir que le jeu ignore portait
+la marque du rayon (`RRG_rayHit`) sans limite, et mourait ensuite en squelette pour une raison sans rapport (incendie,
+voiture, un autre zombie). Trouvé pendant l'audit du 12/12/2026.
+
+- En **solo et sur le serveur**, un tir ignoré efface la marque.
+- Chez un **joueur en multijoueur**, la marque reste le temps que la mort du serveur arrive, puis expire au bout de
+  4 s (`RRG.RAY_HIT_MS`).
+- `mod/workshop.txt` : version 0.5.5.
+
+### Ce qui change pour les joueurs
+
+- Un zombie touché par un tir sans effet ne devient plus un squelette s'il meurt plus tard d'autre chose.
+
+### Technique
+
+- `RRG_Effect.lua` : `RRG_rayHitAt` posé à chaque tir ; `restoreIgnored` efface la marque quand le jeu a ignoré le tir
+  et que c'est ce côté qui décide ; `disintegratePending` l'horodate aussi ; `onZombieDead` ignore une marque plus
+  vieille que `RRG.RAY_HIT_MS`.
+- `dev/test_effect.lua` : horloge simulée, cas « marque périmée », cas « marque fraîche » ; `dev/test_1954.lua` reçoit
+  la même horloge.
+
+**Tests** :
+
+- Hors jeu ✅ : `dev/test_effect.lua` (20 cas), `dev/test_1954.lua` (21 cas).
+- En jeu ⏳ : à refaire au banc pour la marque chez le tireur.
+
 ## 0.5.4 — 09/12/2026
 
 **Les zombies tués au pistolet à rayons comptent tout de suite en multijoueur.** Sur un serveur, quand le jeu du joueur n'applique pas lui-même le coup mortel, c'est le serveur qui tue le zombie : il le comptait bien, mais l'écran du personnage (« Zombies tués ») du joueur ne l'apprenait qu'à sa prochaine connexion. Vu une fois sur le banc de pz-modkit, au milieu de 45 zombies : 3 tués pour le serveur, 1 dans le jeu du joueur (celui de la batte de baseball). Ailleurs (20 coups : joueur seul, autre joueur à côté, 40 zombies autour), le jeu appliquait le coup et comptait lui-même ; le correctif ne change rien quand les deux comptes sont déjà égaux. Trouvé en ré-essayant la série Knox avec la dernière version de pz-modkit ; sa règle `kills-not-sent` (0.5.46) le repère maintenant. Rien ne change dans le monde, ni en solo : une partie en cours prend la version telle quelle.

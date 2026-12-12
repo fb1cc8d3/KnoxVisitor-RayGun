@@ -35,6 +35,8 @@ local CLIENT, SERVER = false, false
 isClient = function() return CLIENT end
 isServer = function() return SERVER end
 ZombRand = function(n) return 0 end
+local G = { now = 0 }   -- 0.5.5 : l'heure réelle (getTimestampMs), avancée à chaque image
+getTimestampMs = function() return G.now end
 SandboxVars = { RetroRayGun = {} } -- partie d'avant la 0.2.8 : options absentes = valeurs par défaut
 ScriptManager = { instance = { getItem = function() return nil end } }
 instanceof = function(o, c) return type(o) == "table" and o.class == c end
@@ -96,7 +98,7 @@ local function hit(z, damage, applied, where, weapon)
         if not CLIENT then z:die() end -- en multijoueur, chez un joueur : le serveur s'en charge
     end
 end
-local tick = function() handlers.OnTick() end
+local tick = function() G.now = G.now + 16; handlers.OnTick() end   -- ~60 images par seconde
 local n = 0
 local function ok(name) n = n + 1; print("  ok " .. n .. " : " .. name) end
 
@@ -132,7 +134,9 @@ hit(b, 1.2, false)
 assert(b:getHealth() < 0.001, "santé descendue pendant le coup")
 tick()
 assert(not b.dead and b:getHealth() == before and not b.skel, "tir ignoré : santé rendue")
-assert(b.md.RRG_rayHit == true, "toujours marqué par le rayon")
+-- 0.5.5 : en solo et sur le serveur, un tir que le jeu a ignoré ne laisse plus de marque (le zombie ne doit pas
+-- devenir un squelette s'il meurt plus tard d'un incendie ou d'une voiture).
+assert(b.md.RRG_rayHit == nil and b.md.RRG_disintegrated == nil, "tir ignoré en solo : plus de marque")
 tick()
 assert(b:getHealth() == before, "rien au tick d'après")
 ok("tir ignoré : santé rendue (2,87), zombie vivant, pas de squelette")
@@ -364,7 +368,9 @@ for _, side in ipairs({ "solo", "serveur", "tireur en multijoueur" }) do
     assert(l1.md.RRG_rayHit == nil and l1.md.RRG_disintegrated == nil, side .. " : coup de crosse, pas de marque du rayon")
     -- la marque d'un tir ignoré juste avant est effacée ; achevé ensuite d'un coup de pied au sol : cadavre normal
     hit(l1, 1.0, false); tick()
-    assert(l1.md.RRG_rayHit == true, side .. " : tir ignoré, marqué")
+    local marked = l1.md.RRG_rayHit == true   -- 0.5.5 : chez le tireur seulement, le temps que la mort arrive
+    assert(marked == (side == "tireur en multijoueur"),
+        side .. " : tir ignoré, marque " .. (marked and "gardée" or "effacée"))
     shove(l1, 1.0, false, true)
     assert(l1.md.RRG_rayHit == nil and l1.md.RRG_disintegrated == nil, side .. " : coup de crosse après un tir, marque effacée")
     local kl = player.k
@@ -384,6 +390,20 @@ for _, side in ipairs({ "solo", "serveur", "tireur en multijoueur" }) do
     end
     assert(l2.dead and l2.skel == true and l2.fx == true, side .. " : tir juste après le coup de crosse, tué, squelette")
 end
+-- 0.5.5 : la marque du rayon expire. Chez le tireur en multijoueur, la mort décidée par le serveur arrive dans
+-- l'image qui suit (marque fraîche : squelette) ; un zombie qui meurt plus tard d'autre chose, non.
+SERVER, CLIENT = false, true
+local s1 = Zombie(1.0); s1.remote = true
+hit(s1, 1.0, false); tick()
+assert(s1.md.RRG_rayHit == true, "tir ignoré chez le tireur : marque gardée en attendant le serveur")
+s1:Kill()                                        -- la mort du serveur, juste après : squelette
+assert(s1.skel == true, "marque fraîche : squelette")
+local s2 = Zombie(1.0); s2.remote = true
+hit(s2, 1.0, false); tick()
+G.now = G.now + RetroRayGun.RAY_HIT_MS + 1       -- le tir ignoré date maintenant de plus de 4 s
+s2:Kill()                                        -- une mort sans rapport (incendie, voiture)
+assert(not s2.skel and s2.fx == nil, "marque périmée : cadavre normal")
+SERVER, CLIENT = false, false
 SERVER, CLIENT = false, false
 -- Option « Un tir tue » désactivée : le coup de crosse ne tente pas de désintégration (à 100 %, un coup
 -- de pied qui fait des dégâts aurait été désintégré par le Kill du mod) et ne marque pas.
