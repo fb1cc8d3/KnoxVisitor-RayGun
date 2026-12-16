@@ -30,7 +30,12 @@ voiture, un autre zombie). Trouvé pendant l'audit du 12/12/2026.
 **Tests** :
 
 - Hors jeu ✅ : `dev/test_effect.lua` (20 cas), `dev/test_1954.lua` (21 cas).
-- En jeu ⏳ : à refaire au banc pour la marque chez le tireur.
+- En jeu ✅ (16/12/2026, jeu 42.23.0, banc de pz-modkit, dédié, hébergé et solo) : sur le serveur (ou en solo), un tir
+  du rayon que le jeu ignore rend sa santé au zombie et efface la marque au tick suivant ; une marque vieille de 5 s
+  ne fait plus de squelette à la mort, une marque fraîche et un coup du rayon en font un. Dans le jeu d'un joueur, une
+  marque fraîche donne le squelette à la mort envoyée par le serveur, une marque de plus de 4 s non. Aucune erreur Lua
+  du mod. Le coup du rayon est lancé par le serveur (`OnWeaponHitCharacter`), pas par un vrai tir visé : le banc ne
+  peut pas viser sans la souris (⏳ un tir visé à la main).
 
 ## 0.5.4 — 09/12/2026
 
