@@ -59,7 +59,7 @@ Rangées dans `tools/`, qui n'est pas versionné : à re-télécharger sur une a
 |---|---|---|
 | [Umbrella](https://github.com/PZ-Umbrella/Umbrella) | API Lua du jeu pour l'éditeur : autocomplétion et erreurs dans VS Code avec l'extension EmmyLua. `.emmyrc.json` (local, non versionné) pointe dessus. Ne signale pas les fonctions Lua standard absentes du jeu (`next`). | [release 42.22.2](https://github.com/PZ-Umbrella/Umbrella/releases) (tag 42.22.0, 2026-11-09), la même dans `tools/` |
 | [PZ-API-Docs](https://pz-wiki-modding.github.io/PZ-API-Docs/) et ses données [pz-scripts-data](https://github.com/PZ-Wiki-Modding/pz-scripts-data) | Chaque clé de script (objets, recettes, sons, modèles…), avec les clés obsolètes ou inutiles | Site en ligne : 42.22.2. Copie dans `tools/` : données de la 42.21.0 |
-| [ZomboidDecompiler](https://github.com/demiurgeQuantified/ZomboidDecompiler) | Transforme le Java du jeu en code lisible. Dépôt archivé par son auteur. Téléchargé, jamais lancé : le code du jeu est lu avec `dev/jdis.py`. | — |
+| [ZomboidDecompiler](https://github.com/demiurgeQuantified/ZomboidDecompiler) | Transforme le Java du jeu en code lisible. Dépôt archivé par son auteur. Téléchargé, jamais lancé. | — |
 | PZwiki (pzwiki.net) | Guides de modding. Bloque la lecture automatique (erreur 403) : à consulter dans le navigateur | — |
 | Rapport de recherche (`reports/`, notes dans `research_notes/`) | Création d'un mod B42 de A à Z, écrit pendant la 0.1.0 avec le jeu 42.21 (voir « Sources web du rapport ») | — |
 
@@ -171,7 +171,6 @@ Outils du dépôt, en Python standard (`python3 -I -B`) ou en Lua :
 | `rendu3d.py` | Petit moteur de rendu (caméra orthographique, éclairage de jour) utilisé par `icone.py` |
 | `make_assets.py` | Génère les icônes de la boîte et de la revue, les textures de la cellule, de la boîte et de la revue, `icon.png`, l'affiche, l'aperçu et les sons (synthèse) |
 | `preview_model.py` | Dessine un modèle `.x` texturé en image, texture lissée (bilinéaire) comme en jeu, pour le vérifier sans Blender |
-| `dev/jdis.py` | Désassemble une méthode d'une classe du jeu : `python3 -I -B dev/jdis.py IsoZombie.class isRemoteZombie` |
 | `dev/members.py` | Liste les champs et méthodes d'une classe du jeu |
 | `dev/test_effect.lua`, `dev/test_1954.lua`, `dev/mutations_1954.py` | Bancs d'essai hors jeu : voir [essais.md](essais.md) |
 | `dev/blender/pistolet1954.py`, `pistolet1954_images.py`, `p1954/` | Constructeur Blender du pistolet de 1954 (0.5.0) : modèles, textures, `.blend`, mesures, rendus, icônes, images des README |

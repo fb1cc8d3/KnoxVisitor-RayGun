@@ -24,12 +24,16 @@ sons. Les bancs d'essai et les contrôles avant une version sont dans [essais.md
 | `dev/blender/pistolet1954_images.py` | icônes 32 x 32 du pistolet de 1954 et ses images des README, depuis les rendus |
 | `dev/blender/p1954/` | pièces du constructeur : `modele.py` (les pièces du jouet), `geo.py` (maillages low-poly), `peinture.py` (la texture), `xfile.py` (écriture du `.x` dans le repère du jeu), `pngio.py` |
 | `dev/blender/pistolet1954.blend`, `pistolet1954_inacheve.blend` | les modèles dans Blender, à ouvrir ou retoucher |
-| `dev/` | outils de vérification : lecture du code du jeu (`jdis.py`, `members.py`), bancs d'essai hors jeu, analyse des sons |
+| `dev/` | outils de vérification : signatures des classes du jeu (`members.py`), bancs d'essai hors jeu, analyse des sons |
 | `docs/` | la documentation technique, en français ([index](README.md)) |
 | `docs/images/` | images des README et de `docs/` ; `docs/images/serie/` est écrit par `serie_sync.py` (bandeau de la série) |
 | `docs/outils/visuels/` | historique : outils des images de la 0.3.0 (pistolet de politesse, icônes des papiers, planches de choix), passés avec le crash dans Knox Visitor ([leur README](outils/visuels/README.md)) |
 | `docs/recherche/` | historique : recherches de la 0.3.0 (histoire, faisabilité du site, jeu et visuel), avec leurs croquis et leurs outils ; plan : [plan_0.3.md](plan_0.3.md) |
 | `reports/`, `research_notes/` | recherche sur la création de mods B42, avec ses sources web |
+
+`dev/jdis.py`, un lecteur du bytecode des méthodes du jeu, a été retiré le 17/12/2026. Les notes et entrées du
+CHANGELOG plus anciennes qui disent « lu avec `dev/jdis.py` » renvoient à cet outil ; le code du jeu se vérifie
+maintenant par ses fichiers Lua et scripts, les signatures des classes (`dev/members.py`) et les essais en jeu.
 
 Les scripts Python n'utilisent que Python standard (`python3 -I -B`). Les bancs Lua demandent un interpréteur Lua 5.3
 ou plus récent (`brew install lua`), pour imiter la santé en nombre à virgule du jeu (`string.pack`).
