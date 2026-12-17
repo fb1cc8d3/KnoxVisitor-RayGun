@@ -366,11 +366,20 @@ ok("au sol : le fini (world 180 0 180, comme le Marteau du jeu) et l'inachevé (
 print("== D. L'effet du rayon avec le pistolet de 1954")
 local handlers = {}
 Events = setmetatable({}, { __index = function(t, k)
-    local e = { Add = function(f) handlers[k] = handlers[k] or {}; table.insert(handlers[k], f) end }
+    local e = { Add = function(f) handlers[k] = handlers[k] or {}; table.insert(handlers[k], f) end,
+                Remove = function(f)
+                    for i, g in ipairs(handlers[k] or {}) do if g == f then table.remove(handlers[k], i); return end end
+                end }
     rawset(t, k, e)
     return e
 end })
-local function fire(ev, ...) for _, f in ipairs(handlers[ev] or {}) do f(...) end end
+-- Copie de la liste : un gestionnaire peut se retirer pendant l'appel (0.5.6, demande au serveur à la première image).
+local function fire(ev, ...)
+    local list = {}
+    for i, f in ipairs(handlers[ev] or {}) do list[i] = f end
+    for _, f in ipairs(list) do f(...) end
+end
+local function count(ev) return #(handlers[ev] or {}) end
 getDebug = function() return false end
 local CLIENT, SERVER = false, false
 isClient = function() return CLIENT end
@@ -509,8 +518,55 @@ assert(held.hc == num(p54, "HitChance") and held.hc == RRG.HIT_CHANCE, "précisi
 assert(near(held.min, num(p54, "MinDamage") * 2, 1e-3) and near(held.max, num(p54, "MaxDamage") * 2, 1e-3), "dégâts × 2 en main")
 local other = { getFullType = function() return "Base.Pistol" end, setHitChance = function() error("pas une arme à rayon") end }
 fire("OnEquipPrimary", player, other)
+
+-- 0.5.6 : un pistolet déjà en main quand le joueur arrive dans la partie ne passe pas par OnEquipPrimary, ni dans son
+-- jeu ni sur le serveur (essai du 17/12/2026, serveur dédié, après une reconnexion). Le jeu du joueur se met à jour
+-- et demande au serveur d'en faire autant ; en solo, rien n'est envoyé.
+local function oldGun(fullType)
+    local g = { hc = 50, min = 0, max = 0 }
+    function g:getFullType() return fullType end
+    function g:getHitChance() return self.hc end
+    function g:setHitChance(v) self.hc = v end
+    function g:setMinDamage(v) self.min = v end
+    function g:setMaxDamage(v) self.max = v end
+    return g
+end
+local function updated(g, item)
+    return g.hc == RRG.HIT_CHANCE and near(g.min, num(item, "MinDamage") * 2, 1e-3) and near(g.max, num(item, "MaxDamage") * 2, 1e-3)
+end
+local sent = {}
+sendClientCommand = function(p, module, command, args) table.insert(sent, { p = p, module = module, command = command }) end
+local arriving = { held = oldGun("RetroRayGun.RayGun") }
+function arriving:getPrimaryHandItem() return self.held end
+local ticks = count("OnTick")
+fire("OnCreatePlayer", 0, arriving)
+assert(updated(arriving.held, ray) and #sent == 0 and count("OnTick") == ticks, "solo : pistolet déjà en main mis à jour, rien envoyé")
+CLIENT = true
+arriving.held = oldGun("RetroRayGun.RayPistol1954")
+fire("OnCreatePlayer", 0, arriving)
+assert(updated(arriving.held, p54), "joueur : pistolet de 1954 déjà en main mis à jour dans son jeu")
+-- Envoyée pendant le chargement, la demande n'arrivait pas au serveur (essai du 17/12/2026) : elle part à la
+-- première image du jeu, une seule fois.
+assert(#sent == 0 and count("OnTick") == ticks + 1, "joueur : rien d'envoyé pendant le chargement")
+fire("OnTick")
+assert(#sent == 1 and sent[1].p == arriving and sent[1].module == "RetroRayGun" and sent[1].command == RRG.CMD_REFRESH,
+    "joueur : le serveur est prévenu à la première image")
+fire("OnTick"); fire("OnTick")
+assert(#sent == 1 and count("OnTick") == ticks, "joueur : une seule demande, puis plus rien à chaque image")
+CLIENT = false; SERVER = true
+arriving.held = oldGun("RetroRayGun.RayGun")
+fire("OnClientCommand", "RetroRayGun", "autre", arriving, {})
+assert(arriving.held.hc == 50, "serveur : une autre commande ne change rien")
+fire("OnClientCommand", "RetroRayGun", sent[1].command, arriving, {})
+assert(updated(arriving.held, ray), "serveur : le pistolet en main de ce joueur mis à jour")
+arriving.held = nil
+fire("OnClientCommand", "RetroRayGun", sent[1].command, arriving, {})
+arriving.held = other
+fire("OnClientCommand", "RetroRayGun", sent[1].command, arriving, {})
+SERVER = false
 SandboxVars.RetroRayGun.DamageMultiplier = nil
-ok("multiplicateur de dégâts : scripts des deux armes (une fois), pistolet de 1954 mis à jour en main (précision 90, dégâts) ; autre arme intacte")
+ok("multiplicateur de dégâts : scripts des deux armes (une fois), pistolet de 1954 mis à jour en main (précision 90, dégâts) ; autre arme intacte ; "
+    .. "déjà en main à l'arrivée (0.5.6) : solo, joueur (+ commande au serveur), serveur ; mains vides ou autre arme sans effet")
 
 print("== E. L'éclair vert du tir")
 local lights = 0

@@ -12,7 +12,7 @@ as a skeleton; some disintegrate in a green flash. It runs on energy cells, made
 battery. And somewhere in a pawn shop display case, a child's unfinished ray pistol from 1954 is still waiting for its
 two amps.
 
-Version **0.5.5** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `RetroRayGun` · Workshop: [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
+Version **0.5.6** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `RetroRayGun` · Workshop: [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
 
 <!-- in-game animation: coming -->
 
@@ -199,7 +199,7 @@ The **Knox Retro Ray Gun** page of the sandbox options.
 |---|---|---|---|
 | One shot kills a zombie | on | — | A shot that lands kills the zombie, even in an arm or a leg. Off: normal damage. |
 | Disintegration chance (%) | 10 | 0 – 100 | With one-shot kills: share of ray kills that disintegrate. Without: chance that a wounding shot disintegrates (kills) the zombie. |
-| Ray gun damage multiplier | 1.0 | 0.25 – 3.0 | Damage of both guns; an existing gun updates when you equip it. No effect on zombies with one-shot kills. |
+| Ray gun damage multiplier | 1.0 | 0.25 – 3.0 | Damage of both guns; an existing gun updates when you equip it, or when you join holding it. No effect on zombies with one-shot kills. |
 | Ray gun loot multiplier | 1.0 | 0 – 5.0 | How often the ray gun, the unfinished 1954 ray pistol, the cells, the box and the magazine are found; not the cells or box next to a ray gun you find. 0 = never. |
 
 <details><summary>More pictures</summary>
@@ -245,7 +245,10 @@ same computer). Its bugs are fixed in 0.5.2: other players saw a normal corpse i
 saw the shot flash, and the disintegration roll could differ between the shooter and the server. The same fixes were
 checked in game that day on Knox Visitor 0.5.2's Visitor's Ray, which has the same code, then that evening on the ray
 gun itself (0.5.2, local dedicated server): it kills in one shot, the shooter, the other player and the server all see
-the skeleton, the other player sees the green flash, one charge per shot. Off-game test benches simulate the shooter, the server and the other players.
+the skeleton, the other player sees the green flash, one charge per shot. On 2026-12-17 (game 42.23.0, dedicated and hosted): magazine,
+recipes, repair and the 1954 pistol work with several players; since 0.5.6, a gun already in hand when a player joins
+also gets the damage option and hit chance on the server. Off-game test benches
+simulate the shooter, the server and the other players.
 Known risks: the main ones in "Known issues", the full list in [docs/multijoueur.md](docs/multijoueur.md) (in French),
 with who runs what, the proofs and a two-player test plan.
 
@@ -286,10 +289,9 @@ Full details, with the game code each point was checked against (in French): [do
 - The 1954 Ray Pistol (unfinished) does not show in your hand, like many game items.
 - Multiplayer: a zombie finished off with a kick by a player holding either ray gun turns into a skeleton for the other
   players, but not for that player.
-- Multiplayer risks, read in the game code, not yet checked: with "One shot kills a zombie" off, a disintegrated zombie
-  might count twice, or die for one player only; a gun saved before 0.2.8, or after a change of the damage multiplier,
-  might keep its old hit chance or damage on the server.
-- Not yet tested in game: the assembly and cell recipes, repair, the loot multiplier, the four newest languages
+- Multiplayer risk, read in the game code, not yet checked: with "One shot kills a zombie" off, a disintegrated zombie
+  might count twice, or die for one player only.
+- Not yet tested in game: the loot multiplier, the four newest languages
   ([docs/essais.md](docs/essais.md), in French).
 
 ## Languages

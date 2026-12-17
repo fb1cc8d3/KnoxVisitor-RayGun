@@ -12,7 +12,7 @@ une jambe, et le laisse en squelette ; certains se désintègrent dans un éclai
 d'énergie, faites avec la charge d'une pile ou d'une batterie de voiture. Et, dans la vitrine d'un prêteur sur gages,
 le pistolet à rayons inachevé d'un enfant de 1954 attend encore ses deux amplis.
 
-Version **0.5.5** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `RetroRayGun` · Workshop : [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
+Version **0.5.6** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `RetroRayGun` · Workshop : [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
 
 <!-- in-game animation: coming -->
 
@@ -207,7 +207,7 @@ Page **Knox Retro Ray Gun** des options de la partie.
 |---|---|---|---|
 | Un tir tue un zombie | activée | — | Un tir qui porte tue le zombie, même dans un bras ou une jambe. Désactivée : dégâts normaux. |
 | Chance de désintégration (%) | 10 | 0 – 100 | Avec « Un tir tue » : part des zombies tués par le rayon qui se désintègrent. Sans : chance qu'un tir qui blesse désintègre (tue) le zombie. |
-| Multiplicateur de dégâts du pistolet à rayons | 1,0 | 0,25 – 3,0 | Dégâts des deux pistolets ; un pistolet existant est mis à jour quand vous le prenez en main. Sans effet sur les zombies avec « Un tir tue ». |
+| Multiplicateur de dégâts du pistolet à rayons | 1,0 | 0,25 – 3,0 | Dégâts des deux pistolets ; un pistolet existant est mis à jour quand vous le prenez en main, ou quand vous arrivez dans la partie en le tenant. Sans effet sur les zombies avec « Un tir tue ». |
 | Multiplicateur de butin du pistolet à rayons | 1,0 | 0 – 5,0 | Fréquence du pistolet, du pistolet de 1954 inachevé, des cellules, de la boîte et de la revue ; pas des cellules ni de la boîte posées à côté d'un pistolet trouvé. 0 = jamais. |
 
 <details><summary>Plus d'images</summary>
@@ -254,8 +254,10 @@ ordinateur). Ses bugs sont corrigés en 0.5.2 : un cadavre normal au lieu du squ
 du tir vu du seul tireur, un tirage de la désintégration différent entre le tireur et le serveur. Les mêmes
 corrections ont été vérifiées en jeu le même jour sur le Rayon du Visiteur de Knox Visitor 0.5.2, qui a le même code,
 puis le soir sur le pistolet lui-même (0.5.2, serveur dédié local) : il tue d'un tir, le squelette est vu par le
-tireur, l'autre joueur et le serveur, l'autre joueur voit l'éclair vert, une charge par tir. Des bancs d'essai hors jeu simulent le tireur, le serveur
-et les autres joueurs.
+tireur, l'autre joueur et le serveur, l'autre joueur voit l'éclair vert, une charge par tir. Le 17/12/2026 (jeu 42.23.0, dédié et hébergé) : revue,
+recettes, réparation et pistolet de 1954 marchent à plusieurs ; depuis la 0.5.6, un pistolet déjà en main à l'arrivée
+prend aussi l'option de dégâts et la précision sur le serveur.
+Des bancs d'essai hors jeu simulent le tireur, le serveur et les autres joueurs.
 Risques connus : les principaux dans « Limites connues », la liste complète dans
 [docs/multijoueur.md](docs/multijoueur.md), avec qui exécute quoi, les preuves et un essai à deux.
 
@@ -300,12 +302,9 @@ Le détail, avec le code du jeu qui prouve chaque point : [docs/technique.md](do
 - Le Pistolet à rayons de 1954 (inachevé) ne se voit pas dans la main, comme beaucoup d'objets du jeu.
 - Multijoueur : un zombie achevé d'un coup de pied par un joueur qui tient l'un des deux pistolets à rayons devient un
   squelette chez les autres joueurs, mais pas chez lui.
-- Multijoueur, risques lus dans le code du jeu, pas encore vérifiés : avec « Un tir tue un zombie » désactivée, un
-  zombie désintégré pourrait compter deux fois, ou ne mourir que pour un seul joueur ; un pistolet sauvegardé avant la
-  0.2.8, ou après un changement du multiplicateur de dégâts, pourrait garder son ancienne précision ou ses anciens
-  dégâts sur le serveur.
-- Pas encore essayés en jeu : les recettes d'assemblage et de cellules, la réparation, le multiplicateur de butin, les
-  quatre dernières langues ([docs/essais.md](docs/essais.md)).
+- Multijoueur, risque lu dans le code du jeu, pas encore vérifié : avec « Un tir tue un zombie » désactivée, un
+  zombie désintégré pourrait compter deux fois, ou ne mourir que pour un seul joueur.
+- Pas encore essayés en jeu : le multiplicateur de butin, les quatre dernières langues ([docs/essais.md](docs/essais.md)).
 
 ## Langues
 

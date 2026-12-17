@@ -4,6 +4,51 @@ Chaque version correspond à une itération : modifications, puis test en jeu. L
 
 Légende des tests : ✅ vérifié en jeu · ❌ problème trouvé · ⏳ pas encore testé
 
+## 0.5.6 — 17/12/2026 (pistolet déjà en main à l'arrivée dans la partie)
+
+Trouvé pendant la campagne d'essais du 17/12/2026 (banc de pz-modkit, serveur dédié, jeu 42.23.0). Un pistolet tenu
+en main au moment où le joueur arrive dans la partie (chargement d'une sauvegarde, connexion à un serveur) ne passait
+pas par la mise à jour de la prise en main : il gardait la précision et les dégâts enregistrés avec lui jusqu'à ce
+qu'on le range et le reprenne, dans le jeu du joueur comme sur le serveur. Cela touchait les pistolets d'avant la
+0.2.8 (précision 50) et ceux qu'on tenait quand l'administrateur a changé le multiplicateur de dégâts. Rien ne change
+pour la partie, les objets ou les options.
+
+### Ce qui change pour les joueurs
+
+- Un pistolet à rayons (ou le pistolet de 1954) déjà en main à l'arrivée dans la partie prend tout de suite la
+  précision 90 et les dégâts de l'option, en solo comme en multijoueur.
+
+### Technique
+
+- `RRG_Effect.lua` : `OnCreatePlayer` fait la mise à jour de la prise en main sur l'arme tenue (`RRG.refreshHeld`).
+  Chez un joueur en multijoueur, une commande `refreshHeld` demande au serveur d'en faire autant (`OnClientCommand`).
+  Elle part à la première image du jeu (`OnTick`, une seule fois) : envoyée pendant le chargement, elle n'arrivait
+  pas au serveur (mesuré). Le serveur ne reçoit ni `OnCreatePlayer` ni `OnPlayerUpdate` pour un joueur connecté
+  (mesuré). Les dégâts de base sont lus dans le script avant tout changement (`scriptBase`), même quand la prise en
+  main passe avant `OnGameStart`.
+- `dev/test_1954.lua` : cas « déjà en main à l'arrivée » (solo, joueur, serveur, mains vides, autre arme) ; le faux
+  `Events` sait retirer un gestionnaire. `dev/mutations_1954.py` : 7 mutations de plus (65).
+- `mod/workshop.txt` : version 0.5.6. README, `docs/technique.md`, `docs/multijoueur.md`, `docs/essais.md`.
+
+### Tests en jeu
+
+- Hors jeu ✅ : `dev/test_effect.lua` (20 cas), `dev/test_1954.lua` (21 cas), `dev/mutations_1954.py` (65 / 65).
+- Serveur dédié ✅ (17/12/2026, jeu 42.23.0, banc de pz-modkit) : témoin, en 0.5.5 : pistolet faussé (précision 50,
+  dégâts 5 à 6) en main de bob, gardé tel quel sur le serveur et chez bob après une reconnexion. Commande envoyée dans
+  `OnCreatePlayer` (premier essai de correction) : bob corrigé, le serveur non (commande perdue). 0.5.6 : précision
+  90 et dégâts 0,90 à 1,40 sur le serveur et chez bob, deux fois (redémarrage du serveur, puis reconnexion filmée).
+- Partie hébergée ✅ : alice (invitée) reconnectée, et l'hôte après sauvegarde et relance de la partie : précision 90
+  et dégâts de l'option des deux côtés.
+- Solo ✅ en partie : le gestionnaire lancé dans le jeu (`triggerEvent("OnCreatePlayer")`) corrige le pistolet et
+  n'envoie aucune commande ; le chargement d'une vraie sauvegarde ⏳ (le banc lance toujours une partie neuve).
+- Vu le même jour, sans changement de code (0.5.5, serveur dédié) ✅ : multiplicateur ×2 puis ×3, pistolet repris en
+  main : le serveur et le joueur font chacun la mise à jour ; la revue apprend la recette d'assemblage ; assemblage
+  (état 10/10), 4 cellules d'une pile, cellules d'une batterie de voiture, réparation (3 débris électroniques, 3 → 4
+  sur 10), pistolet de 1954 fini, boîte ouverte (+16) et refaite (−16). Une pile entamée par la recette de cellules
+  peut afficher une utilisation de moins chez le joueur que sur le serveur (70 contre 71 sur 142) : le serveur fait
+  foi et le jeu se réaligne au changement suivant (comportement du jeu, rien à corriger).
+- Films de l'essai gardés hors du dépôt.
+
 ## 0.5.5 — 12/12/2026 (la marque du Rayon expire)
 
 Même défaut que dans Knox Visitor 0.5.9, corrigé le même jour : un zombie touché par un tir que le jeu ignore portait

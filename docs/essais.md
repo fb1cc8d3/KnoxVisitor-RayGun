@@ -7,21 +7,21 @@ bancs, les contrôles avant une version, l'état de chaque fonction en jeu et le
 
 | Banc | Ce qu'il vérifie |
 |---|---|
-| `dev/test_effect.lua` (19 cas) | Simule l'effet du rayon hors jeu, avec le comportement vérifié du jeu : un tir tue (santé 0,5 à 3,8, bras ou jambe, corps, tête, dégâts minuscules), tir ignoré, deux tirs, désintégration visuelle, autre arme, côtés joueur et serveur du multijoueur ; option désactivée (tir qui porte, tir ignoré, mort du tir, zombie contrôlé ailleurs) ; précision du script = celle du mod ; 0.5.2 : chez un autre joueur, la mort reçue avant le coup relayé (squelette si le tueur tient le pistolet à rayons ou celui de 1954 ; pas pour une hache, le joueur de ce jeu, un tueur inconnu, ni sur le serveur) et le même tirage chez le tireur et au serveur malgré des dégâts différents (1,29 et 3,47) ; coup de crosse ou coup de pied, arme à rayon en main (solo, serveur, tireur ; en visant ou non ; pistolet de 1954 ; option désactivée) : jamais compté comme un tir. La santé y est un float, comme dans le jeu (`string.pack`). Les bugs des 0.2.2 et 0.2.4 y échouent. Sans argument, il lit `mod/.../RRG_Effect.lua`. |
-| `dev/test_1954.lua` (21 cas) | Le pistolet de 1954, avec les fichiers du mod et ceux du jeu (chemin réglable par `PZ_MEDIA`) : objets et stats (4 cellules, portée 12, usure 40, même rayon), sons, icônes, traductions des 8 dossiers de langue ; recette et réparation (objets du jeu qui existent) ; modèles (`.x` relus : sens des faces, budget, bout du canon, crosse sur le M9, pose au sol calculée comme `ItemModelRenderer.init`) ; effet du rayon avec cette arme (un tir tue, tirs ignorés, désintégration, côtés joueur et serveur, multiplicateur, précision) ; éclair vert ; crépitement de la mort joué chez chaque joueur pour lui seul, pour les deux armes (0.5.1) ; butin chargé sur `ProceduralDistributions.lua` du jeu ; limites de Kahlua sur tous les fichiers Lua (`luac -p`, `goto`, `math.random`, `os.clock`, `next()`, chaînes ASCII). |
-| `dev/mutations_1954.py` (58 mutations) | Casse le mod de 58 façons, sur une copie, et vérifie que `dev/test_1954.lua` ou `dev/test_effect.lua` (0.5.2) échoue à chaque fois : arme oubliée par l'effet, mauvais chiffres, objet du jeu inexistant, mauvaise liste ou mauvais poids de butin, pose au sol fausse, main décalée, son inconnu, accent dans une chaîne Lua, `math.random`, une clé absente en russe ou en espagnol du Mexique, 3 mutations du crépitement (0.5.1), 6 du multijoueur (0.5.2 : squelette chez les autres joueurs, tirage qui dépend des dégâts…), 4 du coup de crosse (0.5.2)… |
+| `dev/test_effect.lua` (20 cas) | Simule l'effet du rayon hors jeu, avec le comportement vérifié du jeu : un tir tue (santé 0,5 à 3,8, bras ou jambe, corps, tête, dégâts minuscules), tir ignoré, deux tirs, désintégration visuelle, autre arme, côtés joueur et serveur du multijoueur ; option désactivée (tir qui porte, tir ignoré, mort du tir, zombie contrôlé ailleurs) ; précision du script = celle du mod ; 0.5.2 : chez un autre joueur, la mort reçue avant le coup relayé (squelette si le tueur tient le pistolet à rayons ou celui de 1954 ; pas pour une hache, le joueur de ce jeu, un tueur inconnu, ni sur le serveur) et le même tirage chez le tireur et au serveur malgré des dégâts différents (1,29 et 3,47) ; coup de crosse ou coup de pied, arme à rayon en main (solo, serveur, tireur ; en visant ou non ; pistolet de 1954 ; option désactivée) : jamais compté comme un tir. La santé y est un float, comme dans le jeu (`string.pack`). Les bugs des 0.2.2 et 0.2.4 y échouent. Sans argument, il lit `mod/.../RRG_Effect.lua`. |
+| `dev/test_1954.lua` (21 cas) | Le pistolet de 1954, avec les fichiers du mod et ceux du jeu (chemin réglable par `PZ_MEDIA`) : objets et stats (4 cellules, portée 12, usure 40, même rayon), sons, icônes, traductions des 8 dossiers de langue ; recette et réparation (objets du jeu qui existent) ; modèles (`.x` relus : sens des faces, budget, bout du canon, crosse sur le M9, pose au sol calculée comme `ItemModelRenderer.init`) ; effet du rayon avec cette arme (un tir tue, tirs ignorés, désintégration, côtés joueur et serveur, multiplicateur, précision, pistolet déjà en main à l'arrivée : solo, joueur, serveur, 0.5.6) ; éclair vert ; crépitement de la mort joué chez chaque joueur pour lui seul, pour les deux armes (0.5.1) ; butin chargé sur `ProceduralDistributions.lua` du jeu ; limites de Kahlua sur tous les fichiers Lua (`luac -p`, `goto`, `math.random`, `os.clock`, `next()`, chaînes ASCII). |
+| `dev/mutations_1954.py` (65 mutations) | Casse le mod de 65 façons, sur une copie, et vérifie que `dev/test_1954.lua` ou `dev/test_effect.lua` (0.5.2) échoue à chaque fois : arme oubliée par l'effet, mauvais chiffres, objet du jeu inexistant, mauvaise liste ou mauvais poids de butin, pose au sol fausse, main décalée, son inconnu, accent dans une chaîne Lua, `math.random`, une clé absente en russe ou en espagnol du Mexique, 3 mutations du crépitement (0.5.1), 6 du multijoueur (0.5.2 : squelette chez les autres joueurs, tirage qui dépend des dégâts…), 4 du coup de crosse (0.5.2), 7 du pistolet déjà en main à l'arrivée (0.5.6)… |
 
 Lua 5.3 ou plus récent (`brew install lua`) pour imiter la santé en nombre à virgule du jeu. Le compte des mutations
-comprend les 2 mutations de fichiers (`FILE_OPS` : icône absente, modèle remplacé) : 56 changements de texte + 2 =
-58 (compté le 2026-12-05). En 0.5.1, il y en avait 48 (46 + 2) : le CHANGELOG de la 0.5.1 et l'ancienne version de
+comprend les 2 mutations de fichiers (`FILE_OPS` : icône absente, modèle remplacé) : 63 changements de texte + 2 =
+65 (compté le 2026-12-17 ; 58 le 2026-12-05). En 0.5.1, il y en avait 48 (46 + 2) : le CHANGELOG de la 0.5.1 et l'ancienne version de
 cette page disaient 46, sans les 2 mutations de fichiers.
 
 ## Avant chaque version
 
 - `luac -p` sur chaque fichier Lua du mod ;
-- `lua dev/test_effect.lua` doit passer (19 cas) ;
+- `lua dev/test_effect.lua` doit passer (20 cas) ;
 - `lua dev/test_1954.lua` doit passer (21 cas) ;
-- `python3 -I -B dev/mutations_1954.py` : les 58 mutations doivent être tuées (un des deux bancs échoue sur chacune) ;
+- `python3 -I -B dev/mutations_1954.py` : les 65 mutations doivent être tuées (un des deux bancs échoue sur chacune) ;
 - `python3 -I -B <skill pz-mod-docs>/scripts/kahlua_limits.py mod` : aucune fonction au-dessus de 200 locales ;
 - `python3 -I -B <skill pz-mod-docs>/scripts/check_translations.py . --game "<dossier Java du jeu>"` ;
 - les appels Lua sont vérifiés contre Umbrella et contre les fonctions de base du jeu (Kahlua et `stdlib.lua`) ;
@@ -29,6 +29,8 @@ cette page disaient 46, sans les 2 mutations de fichiers.
 - `python3 -I -B <skill pz-mod-docs>/scripts/check_readme.py .` sans erreur.
 
 Le 2026-12-05, sur la 0.5.2 : `test_effect.lua` 19 cas OK, `test_1954.lua` 21 cas OK, `mutations_1954.py` 58 / 58
+tuées.
+Le 2026-12-17, sur la 0.5.6 : `test_effect.lua` 20 cas OK, `test_1954.lua` 21 cas OK, `mutations_1954.py` 65 / 65
 tuées.
 
 ## État des essais en jeu
@@ -44,17 +46,17 @@ eu lieu le 2026-12-05 (serveur dédié local et deux jeux sur le même Mac). Le 
 | Boîte : double-clic, 16 cellules ; charger depuis une boîte rangée dans un conteneur | ✅ | 0.2.1 ; 0.2.8 (2026-11-29) |
 | La revue apprend la recette d'assemblage | ✅ | 0.2.3 (recette lue dans `players.db`) |
 | Désintégration (option désactivée) | ✅ | 0.2.6 |
-| Multiplicateur de dégâts | ✅ | 0.2.6 (à 0,25) |
+| Multiplicateur de dégâts | ✅ | 0.2.6 (à 0,25) ; multijoueur 2026-12-17 (×2, ×3 : serveur et joueur à jour à la prise en main ; à l'arrivée depuis la 0.5.6) |
 | Nouveaux sons de rechargement | ✅ | 0.2.6 (avis du testeur) |
 | Un tir tue un zombie ; tirs ignorés rendus ; désintégration visuelle | ✅ | 0.5.1, 2026-12-04 : 15 tirs, 9 zombies tués en squelette dont 1 désintégré, 6 tirs ignorés |
 | Crépitement de la mort, une seule fois (solo) | ✅ | 0.5.1, 2026-12-04 (« crépitement ok une fois ») |
 | Pistolet de 1954 | ✅ général | 0.5.0, 2026-12-04 : « c'est ok », sans détail des 7 points du CHANGELOG |
 | Peinture de la 0.4.1 (main, sol, tir depuis le bout du canon, cellule, boîte, revue, icônes) | ⏳ | pas notée au CHANGELOG |
-| Recettes d'assemblage et de cellules, rangement dans une boîte, réparation | ⏳ | — |
+| Recettes d'assemblage et de cellules, rangement dans une boîte, réparation | ✅ | 0.5.5, 2026-12-17, serveur dédié (banc de pz-modkit, Électricité 4) : assemblage (état 10/10), 4 cellules d'une pile, cellules d'une batterie de voiture, réparation 3 → 4 sur 10 (3 débris), boîte ouverte (+16) et refaite (−16) ; la revue apprend la recette (serveur et joueur d'accord) ; pistolet de 1954 fini |
 | Apprentissage à Électricité 8 et par « Recherche d'artisanat » | ⏳ | — |
 | Multiplicateur de butin, butin des laboratoires et des librairies (0.2.7) | ⏳ | — |
 | « Relire » sur la revue (0.2.7) ; infobulles de la 0.4.3 | ⏳ | — |
-| Partie d'avant la 0.2.8 (option activée, précision 90), partie de la 0.3.0 | ⏳ | — |
+| Partie d'avant la 0.2.8 (option activée, précision 90), partie de la 0.3.0 | ⏳ en partie | précision 90 ✅ 0.5.6, 2026-12-17 (pistolet faussé à 50 : à la prise en main, et en main à l'arrivée : dédié, hébergé, solo) ; l'option et la partie de la 0.3.0 ⏳ |
 | Espagnol, portugais du Brésil, russe, chinois simplifié (0.5.1) | ⏳ | — |
 | Liens avec Knox Visitor (cellules de la caisse K-7) et Knox Ray Generator (cellules acceptées) | ⏳ | écrits dans les autres mods, pas notés au CHANGELOG de ce mod |
 | **Multijoueur** | ❌ puis ✅ | essai local du 2026-12-05 sur la 0.5.1 : cadavre normal chez l'autre joueur, éclair du tir vu du seul tireur, tirage différent entre le tireur et le serveur ; corrigés en 0.5.2. Même correction, vérifiée en jeu sur le Rayon du Visiteur (Knox Visitor 0.5.2, 2026-12-05 après-midi : squelette 3 sur 3, même tirage, éclair 9 tirs sur 9) ; le pistolet lui-même ✅ le soir du 2026-12-05 (serveur dédié : tue d'un tir, squelette chez le tireur, l'autre joueur et le serveur, éclair vu de l'autre joueur, une charge par tir). Protocole : [multijoueur.md](multijoueur.md#tester-à-plusieurs) |

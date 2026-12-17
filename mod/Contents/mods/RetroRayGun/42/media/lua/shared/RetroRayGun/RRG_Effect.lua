@@ -371,8 +371,9 @@ Events.OnZombieDead.Add(onZombieDead)
 -- Option de partie « multiplicateur de dégâts ».
 -- Le script de chaque arme à rayon est modifié au démarrage (pour les pistolets créés ensuite), et
 -- chaque pistolet existant est mis à jour quand on le prend en main (un pistolet sauvegardé garde ses
--- propres dégâts). Avec « Un tir tue un zombie », il ne change plus rien contre les zombies (un tir
--- qui porte tue quels que soient les dégâts) ; il compte encore contre les joueurs.
+-- propres dégâts) ou, depuis la 0.5.6, quand on arrive dans la partie en le tenant déjà. Avec « Un tir
+-- tue un zombie », il ne change plus rien contre les zombies (un tir qui porte tue quels que soient les
+-- dégâts) ; il compte encore contre les joueurs.
 
 -- Dégâts du script avant le multiplicateur, par arme : nom complet -> { min, max }.
 local baseDamage = {}
@@ -383,16 +384,24 @@ local function damageMultiplier()
     return m
 end
 
+-- Lu une seule fois, avant que applyScriptDamage ne change le script : appelé aussi depuis
+-- onEquipPrimary, qui peut passer avant (joueur qui arrive dans la partie, 0.5.6).
+local function scriptBase(fullType)
+    local b = baseDamage[fullType]
+    if b then return b end
+    local item = ScriptManager.instance:getItem(fullType)
+    if not item then return nil end
+    b = { item:getMinDamage(), item:getMaxDamage() }
+    baseDamage[fullType] = b
+    return b
+end
+
 local function applyScriptDamage()
     local m = damageMultiplier()
     for fullType in pairs(RRG.RAY_WEAPONS) do
         local item = ScriptManager.instance:getItem(fullType)
         if item then
-            local b = baseDamage[fullType]
-            if not b then
-                b = { item:getMinDamage(), item:getMaxDamage() }
-                baseDamage[fullType] = b
-            end
+            local b = scriptBase(fullType)
             item:DoParam("MinDamage = " .. string.format("%.3f", b[1] * m))
             item:DoParam("MaxDamage = " .. string.format("%.3f", b[2] * m))
         end
@@ -411,13 +420,58 @@ local function onEquipPrimary(character, item)
         item:setHitChance(RRG.HIT_CHANCE)
         debugLog("old ray gun: hit chance set to " .. RRG.HIT_CHANCE)
     end
-    local b = baseDamage[item:getFullType()]
+    local b = scriptBase(item:getFullType())
     if not b then return end
     local m = damageMultiplier()
     item:setMinDamage(b[1] * m)
     item:setMaxDamage(b[2] * m)
 end
 
+-- 0.5.6 : un pistolet déjà en main quand le joueur arrive dans la partie (chargement, connexion) ne passe
+-- pas par OnEquipPrimary, ni dans son jeu ni sur le serveur : il gardait sa précision et ses dégâts
+-- sauvegardés jusqu'à ce qu'on le range et le reprenne (essai du 17/12/2026, serveur dédié : précision 50
+-- et dégâts d'avant le changement du multiplicateur, des deux côtés, après une reconnexion). Le serveur
+-- ne reçoit ni OnCreatePlayer ni OnPlayerUpdate pour un joueur connecté (même essai) : le jeu du joueur
+-- le lui demande. La commande ne fait que remettre les valeurs de l'option : sans risque si elle est
+-- répétée.
+RRG.CMD_REFRESH = "refreshHeld"
+
+function RRG.refreshHeld(character)
+    if character then onEquipPrimary(character, character:getPrimaryHandItem()) end
+end
+
+-- La demande part à la première image du jeu, pas dans OnCreatePlayer : envoyée là, pendant le
+-- chargement, le serveur ne la reçoit pas (même essai ; envoyée une fois en jeu, elle arrive).
+local askServer = {}
+local asking = false
+
+local function sendAsks()
+    Events.OnTick.Remove(sendAsks)
+    asking = false
+    local list = askServer
+    askServer = {}
+    for _, player in ipairs(list) do
+        sendClientCommand(player, "RetroRayGun", RRG.CMD_REFRESH, {})
+        debugLog("held ray gun: refresh asked to the server")
+    end
+end
+
+local function onCreatePlayer(_, player)
+    RRG.refreshHeld(player)
+    if not isClient() then return end
+    table.insert(askServer, player)
+    if not asking then
+        asking = true
+        Events.OnTick.Add(sendAsks)
+    end
+end
+
+local function onClientCommand(module, command, player)
+    if module == "RetroRayGun" and command == RRG.CMD_REFRESH then RRG.refreshHeld(player) end
+end
+
 Events.OnInitGlobalModData.Add(applyScriptDamage)
 Events.OnGameStart.Add(applyScriptDamage)
 Events.OnEquipPrimary.Add(onEquipPrimary)
+Events.OnCreatePlayer.Add(onCreatePlayer)
+Events.OnClientCommand.Add(onClientCommand)

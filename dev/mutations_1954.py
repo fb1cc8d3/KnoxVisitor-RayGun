@@ -131,6 +131,23 @@ MUTATIONS = [
      '    "RetroRayGun.RayPistol1954Unfinished": "Лучевой пистолет 1954 года (незаконченный)",\n', "", 0),
     ("traduction : ES_MX sans la recette pour finir (langues)", "lua/shared/Translate/ES_MX/Recipes.json",
      '    "RRG_FinishRayPistol1954": "Terminar la pistola de rayos de 1954"', '    "RRG_Finish": "Terminar"', 0),
+    # 0.5.6 : pistolet déjà en main à l'arrivée dans la partie (essai du 17/12/2026)
+    ("arrivée : le pistolet déjà en main n'est plus mis à jour", EFFECT,
+     "Events.OnCreatePlayer.Add(onCreatePlayer)", "", 0),
+    ("arrivée : le serveur n'est pas prévenu", EFFECT,
+     '        sendClientCommand(player, "RetroRayGun", RRG.CMD_REFRESH, {})\n', "", 0),
+    ("arrivée : le serveur ignore la commande", EFFECT,
+     "Events.OnClientCommand.Add(onClientCommand)", "", 0),
+    ("arrivée : demande préparée aussi en solo", EFFECT,
+     "    if not isClient() then return end\n    table.insert(askServer, player)", "    table.insert(askServer, player)", 0),
+    ("arrivée : demande envoyée pendant le chargement (perdue)", EFFECT,
+     "    table.insert(askServer, player)\n    if not asking then",
+     "    table.insert(askServer, player)\n    sendClientCommand(player, \"RetroRayGun\", RRG.CMD_REFRESH, {})\n    if not asking then", 0),
+    ("arrivée : demande renvoyée à chaque image", EFFECT,
+     "    Events.OnTick.Remove(sendAsks)\n", "", 0),
+    ("arrivée : dégâts lus dans le script déjà multiplié", EFFECT,
+     "    local b = scriptBase(item:getFullType())\n    if not b then return end",
+     "    local it = ScriptManager.instance:getItem(item:getFullType())\n    local b = it and { it:getMinDamage(), it:getMaxDamage() }\n    if not b then return end", 0),
 ]
 # opérations sur des fichiers entiers
 FILE_OPS = [

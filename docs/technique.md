@@ -105,7 +105,8 @@ et change le zombie en squelette au moment de sa mort.
   s'y ajoutent la compétence Visée (+4 par niveau) et les malus de distance, de mouvement, de lumière et de panique
   (vérifié : `CombatManager.calculateHitChanceData`, `CombatConfigKey.MAXIMUM_START_TO_HIT_CHANCE`). Un pistolet
   sauvegardé garde sa propre précision (vérifié : `HandWeapon.save`, `HandWeapon.load`) : ceux d'avant la 0.2.8 ont
-  encore 50, et le mod les passe à 90 quand on les prend en main (`OnEquipPrimary`).
+  encore 50, et le mod les passe à 90 quand on les prend en main (`OnEquipPrimary`) ou, depuis la 0.5.6, quand on
+  arrive dans la partie en les tenant (voir « Multiplicateur de dégâts »).
 - **Désintégration, option « Un tir tue un zombie » désactivée** (comme avant la 0.2.8).
   1. `OnWeaponHitCharacter` arrive avant que le jeu retire les dégâts (vérifié : `IsoGameCharacter.Hit`, 42.22.2).
      Le mod y fait le tirage et note la santé du zombie.
@@ -143,7 +144,16 @@ et change le zombie en squelette au moment de sa mort.
 - **Multiplicateur de dégâts.** Au démarrage, le mod change les dégâts du script des deux armes (`DoParam`). Un
   pistolet déjà sauvegardé garde ses propres dégâts (vérifié : `HandWeapon.save`) : le mod les met à jour quand on le
   prend en main (`OnEquipPrimary`). ✅ testé en 0.2.6 (pistolet à rayons). Avec « Un tir tue un zombie », il ne
-  compte plus contre les zombies.
+  compte plus contre les zombies. En multijoueur, le serveur et le jeu du joueur font chacun la mise à jour de leur
+  côté, avec la même option (✅ 17/12/2026, serveur dédié : ×2 et ×3).
+- **Pistolet déjà en main à l'arrivée** (0.5.6). Le jeu ne lance pas `OnEquipPrimary` pour l'arme qu'un joueur tient
+  déjà quand il arrive dans la partie (chargement, connexion) : jusqu'à la 0.5.5, elle gardait sa précision et ses
+  dégâts enregistrés, dans son jeu et sur le serveur, jusqu'à ce qu'on la range et la reprenne (❌ 17/12/2026, serveur
+  dédié, après une reconnexion). Le mod fait donc la même mise à jour dans `OnCreatePlayer` (`RRG.refreshHeld`). Le
+  serveur ne reçoit ni `OnCreatePlayer` ni `OnPlayerUpdate` pour un joueur connecté (mesuré le même jour) : le jeu du
+  joueur lui envoie une commande `refreshHeld` (`OnClientCommand`), à la première image du jeu (`OnTick`, une fois),
+  car envoyée pendant le chargement elle n'arrive pas (mesuré). La commande remet seulement les valeurs de l'option :
+  sans risque si un joueur la répète. ✅ 17/12/2026 : dédié, hébergé (hôte et invitée), solo (gestionnaire seul).
 
 ## Les chiffres des armes
 
@@ -318,7 +328,8 @@ Le jeu affiche le mod dans sa langue ; une phrase qui manque reste en anglais. V
 - **Noms préfixés** : `RetroRayGun.`, `RRG_`, `retroraygun:`.
 - **Partie d'avant la 0.2.8** : elle reçoit l'option « Un tir tue un zombie » activée (le jeu donne leur valeur par
   défaut aux options absentes de la sauvegarde, `SandboxOptions.load`, et le mod prend aussi « activée » si la valeur
-  manque ; ⏳ pas testé), et ses pistolets passent à la précision 90 quand on les prend en main.
+  manque ; ⏳ pas testé), et ses pistolets passent à la précision 90 quand on les prend en main, ou dès l'arrivée
+  dans la partie s'ils sont déjà en main (0.5.6).
 - **Partie de la 0.3.0** : les pistolets de politesse et les papiers de l'histoire n'existent plus dans ce mod : ils
   disparaissent de la partie (comme les objets d'un mod retiré). Le site déjà construit, fait de tuiles du jeu, reste
   en place avec ses cellules ; la marque « Secteur 7 » de la carte risque d'afficher sa clé brute
