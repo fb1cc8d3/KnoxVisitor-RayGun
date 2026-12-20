@@ -45,7 +45,8 @@ eu lieu le 2026-12-05 (serveur dédié local et deux jeux sur le même Mac). Le 
 | Squelette à la mort, éclair vert, sons | ✅ | 0.2.1 |
 | Boîte : double-clic, 16 cellules ; charger depuis une boîte rangée dans un conteneur | ✅ | 0.2.1 ; 0.2.8 (2026-11-29) |
 | La revue apprend la recette d'assemblage | ✅ | 0.2.3 (recette lue dans `players.db`) |
-| Désintégration (option désactivée) | ✅ | 0.2.6 |
+| Désintégration (option désactivée) | ✅ | 0.2.6 ; multijoueur ⏳ : à 100 %, le 2026-12-20, les dégâts du tir ont tué avant elle (zombie compté une fois) |
+| Tir visé, option « Un tir tue » désactivée (dégâts du jeu, membres ×0,05, tête ×3) | ✅ | 0.5.6, 2026-12-20, serveur dédié : 0,02 et 0,03 dans un membre, 6,46 à la tête ; squelette chez le tireur et chez l'autre joueur |
 | Multiplicateur de dégâts | ✅ | 0.2.6 (à 0,25) ; multijoueur 2026-12-17 (×2, ×3 : serveur et joueur à jour à la prise en main ; à l'arrivée depuis la 0.5.6) |
 | Nouveaux sons de rechargement | ✅ | 0.2.6 (avis du testeur) |
 | Un tir tue un zombie ; tirs ignorés rendus ; désintégration visuelle | ✅ | 0.5.1, 2026-12-04 : 15 tirs, 9 zombies tués en squelette dont 1 désintégré, 6 tirs ignorés |

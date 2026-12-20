@@ -48,6 +48,13 @@ pour la partie, les objets ou les options.
   peut afficher une utilisation de moins chez le joueur que sur le serveur (70 contre 71 sur 142) : le serveur fait
   foi et le jeu se réaligne au changement suivant (comportement du jeu, rien à corriger).
 - Films de l'essai gardés hors du dépôt.
+- Tir visé à la main ✅ (20/12/2026, serveur dédié, banc de pz-modkit, option « Un tir tue un zombie » désactivée) : le
+  mod laisse les dégâts au jeu (aucun « one-hit kill » au journal du serveur) ; un zombie a pris deux tirs dans un
+  membre (0,02 et 0,03), puis un à la tête (6,46) qui l'a tué. Chaque zombie tué compte une fois, sur le serveur comme
+  chez le tireur, et devient un squelette chez le tireur et chez l'autre joueur. Désintégration réglée à 100 % : les
+  dégâts du tir ont tué avant elle, zombie compté une fois ; ⏳ le cas où la désintégration elle-même tue (zombie
+  resté en vie après le coup). Aucune erreur Lua du mod. Les zombies du banc ont 1,0 de santé (un zombie « normal »
+  du jeu : 1,8 à 2,1) : un tir au corps leur suffisait.
 
 ## 0.5.5 — 12/12/2026 (la marque du Rayon expire)
 
@@ -80,7 +87,7 @@ voiture, un autre zombie). Trouvé pendant l'audit du 12/12/2026.
   ne fait plus de squelette à la mort, une marque fraîche et un coup du rayon en font un. Dans le jeu d'un joueur, une
   marque fraîche donne le squelette à la mort envoyée par le serveur, une marque de plus de 4 s non. Aucune erreur Lua
   du mod. Le coup du rayon est lancé par le serveur (`OnWeaponHitCharacter`), pas par un vrai tir visé : le banc ne
-  peut pas viser sans la souris (⏳ un tir visé à la main).
+  peut pas viser sans la souris (tir visé à la main : ✅ le 20/12/2026, voir la 0.5.6).
 
 ## 0.5.4 — 09/12/2026
 
