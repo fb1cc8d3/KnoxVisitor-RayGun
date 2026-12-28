@@ -141,9 +141,20 @@ RRG.KILL_HEALTH = 0.0001
 -- (client/RetroRayGun/RRG_KillsClient.lua), jamais en baisse.
 RRG.CMD_KILLS = "kills"
 
+-- 0.5.7 : le joueur de ce jeu qui a cet identifiant réseau, sinon le premier. Le serveur répond à une connexion, qui
+-- peut avoir plusieurs joueurs (écran partagé) : les zombies tués par le deuxième étaient comptés au premier.
+function RRG.localPlayer(onlineID)
+    for i = 0, getNumActivePlayers() - 1 do
+        local p = getSpecificPlayer(i)
+        if p ~= nil and onlineID ~= nil and p:getOnlineID() == onlineID then return p end
+    end
+    return getSpecificPlayer(0)
+end
+
 function RRG.sendKills(character)
     if not isServer() or character == nil or not instanceof(character, "IsoPlayer") then return end
-    sendServerCommand(character, "RetroRayGun", RRG.CMD_KILLS, { n = character:getZombieKills() })
+    sendServerCommand(character, "RetroRayGun", RRG.CMD_KILLS, { n = character:getZombieKills(),
+                                                                       onlineID = character:getOnlineID() })
 end
 
 function RRG.receiveKills(player, args)
@@ -159,13 +170,18 @@ local doomed = {}
 local doomedCount = 0
 
 local function doom(zombie, attacker)
-    local health = zombie:getHealth()
-    if health <= RRG.KILL_HEALTH then return end -- déjà presque mort : rien à faire
-    -- Deux tirs avant le tick : on garde la santé d'avant le PREMIER tir.
-    if doomed[zombie] == nil then
+    local health, d = zombie:getHealth(), doomed[zombie]
+    -- Deux tirs avant le tick : on garde la santé d'avant le premier et tous les attaquants. Le jeu peut ignorer le
+    -- premier et tuer avec le second (0.5.7).
+    if d == nil then
+        -- déjà presque mort : pas de santé à rendre ; l'attaquant compte quand même : l'arme d'un autre mod Knox a pu la
+        -- descendre dans ce tick (0.5.7)
+        d = { health = health > RRG.KILL_HEALTH and health or nil, attackers = {} }
         doomedCount = doomedCount + 1
-        doomed[zombie] = { health = health, attacker = attacker }
+        doomed[zombie] = d
     end
+    if attacker ~= nil then d.attackers[attacker] = true end
+    if health <= RRG.KILL_HEALTH then return end
     zombie:setHealth(RRG.KILL_HEALTH)
 end
 
@@ -218,8 +234,8 @@ local function onWeaponHitCharacter(attacker, target, weapon, damage)
     md.RRG_rayHitAt = getTimestampMs()   -- 0.5.5 : la marque expire (RRG.RAY_HIT_MS)
 
     local chance = tonumber(RRG.sandbox("DisintegrateChance", 10)) or 10
-    -- Option coupée, la désintégration tue vraiment, et un seul côté la décide (celui qui contrôle le
-    -- zombie, disintegratePending) : un vrai tirage à chaque tir. Option activée : le tirage commun.
+    -- Option coupée, la désintégration tue vraiment, et un seul côté la décide (la partie solo ou le
+    -- serveur, disintegratePending) : un vrai tirage à chaque tir. Option activée : le tirage commun.
     local roll = RRG.oneHitKill() and rollPercent(target) or ZombRand(100)
     local lucky = chance > 0 and roll < chance
     debugLog(string.format("hit zombie %d: health %.2f, damage %.2f, roll %d/%d",
@@ -236,7 +252,7 @@ local function onWeaponHitCharacter(attacker, target, weapon, damage)
         return
     end
 
-    if lucky then
+    if lucky and not isClient() then   -- 0.5.7 : jamais chez un joueur, le serveur décide (voir disintegratePending)
         if pending[target] == nil then pendingCount = pendingCount + 1 end
         pending[target] = { health = target:getHealth(), attacker = attacker, weapon = weapon }
     end
@@ -250,15 +266,15 @@ local function restoreIgnored()
     if doomedCount == 0 then return end
     local list = {}
     for zombie, d in pairs(doomed) do
-        table.insert(list, { zombie = zombie, health = d.health, attacker = d.attacker })
+        table.insert(list, { zombie = zombie, health = d.health, attackers = d.attackers })
     end
     doomed = {}
     doomedCount = 0
     for _, e in ipairs(list) do
         local zombie = e.zombie
         if zombie:isDead() then
-            RRG.sendKills(e.attacker)   -- 0.5.4 : le tueur voit ce zombie dans ses tués
-        elseif healthUnchanged(zombie) then
+            for attacker in pairs(e.attackers) do RRG.sendKills(attacker) end   -- 0.5.4 : le tueur voit ce zombie dans ses tués
+        elseif e.health ~= nil and healthUnchanged(zombie) then
             zombie:setHealth(e.health)
             -- Là où le jeu décide de la mort (solo, serveur), le tir raté n'a rien désintégré.
             -- Pas chez un joueur en multijoueur : la mort envoyée par le serveur peut arriver après
@@ -293,23 +309,19 @@ local function disintegratePending()
         if zombie:isDead() then
             -- mort de ce tir
         elseif now < p.health - 0.0001 then
-            -- Seul le côté qui contrôle le zombie le tue : toujours en solo, et en multijoueur le
-            -- propriétaire du zombie. Le jeu transmet ensuite sa mort aux autres.
-            -- Pas isRemoteZombie() : il vaut vrai en solo, car un zombie n'y a pas de propriétaire réseau.
-            if zombie:isLocal() then
-                local md = zombie:getModData()
-                md.RRG_rayHit = true
-                md.RRG_rayHitAt = getTimestampMs()
-                md.RRG_disintegrated = true
-                if instanceof(p.attacker, "IsoPlayer") then
-                    p.attacker:setZombieKills(p.attacker:getZombieKills() + 1)
-                end
-                debugLog(string.format("disintegrate: health %.2f before the shot, %.2f after", p.health, now))
-                zombie:Kill(p.weapon, p.attacker)
-                RRG.sendKills(p.attacker)   -- 0.5.4 : sur un serveur, le tueur voit ce zombie dans ses tués
-            else
-                debugLog(string.format("disintegrate left to the side that controls this zombie (health %.2f before, %.2f after)", p.health, now))
+            -- 0.5.7 : seuls la partie solo et le serveur arrivent ici ; le jeu transmet ensuite la mort aux joueurs.
+            -- Jusqu'à la 0.5.6, le joueur qui contrôlait le zombie faisait aussi son propre tirage : le zombie se
+            -- désintégrait chez lui et restait vivant sur le serveur et chez les autres (essai à trois, hors jeu).
+            local md = zombie:getModData()
+            md.RRG_rayHit = true
+            md.RRG_rayHitAt = getTimestampMs()
+            md.RRG_disintegrated = true
+            if instanceof(p.attacker, "IsoPlayer") then
+                p.attacker:setZombieKills(p.attacker:getZombieKills() + 1)
             end
+            debugLog(string.format("disintegrate: health %.2f before the shot, %.2f after", p.health, now))
+            zombie:Kill(p.weapon, p.attacker)
+            RRG.sendKills(p.attacker)   -- 0.5.4 : sur un serveur, le tueur voit ce zombie dans ses tués
         else
             debugLog(string.format("disintegrate cancelled: the game ignored this shot's damage (health %.2f before, %.2f after)", p.health, now))
         end

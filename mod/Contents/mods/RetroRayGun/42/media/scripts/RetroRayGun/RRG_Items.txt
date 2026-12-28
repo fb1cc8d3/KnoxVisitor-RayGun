@@ -103,6 +103,8 @@ module RetroRayGun
         Tags = base:hasmetal;base:firearm,
     }
 
+    /* Pas de Tags = base:ammo (0.5.7) : la recette du jeu qui tire de la poudre à canon des munitions (GatherGunpowder)
+       détruisait des cellules. La cartouchière du jeu les accepte quand même : RRG_AmmoStrap.lua. */
     item EnergyCell
     {
         DisplayCategory = Ammo,
@@ -112,7 +114,6 @@ module RetroRayGun
         Tooltip = Tooltip_RRG_EnergyCell,
         MetalValue = 1.0,
         WorldStaticModel = RetroRayGun.EnergyCell,
-        Tags = base:ammo,
     }
 
     /* Boîte de 16 cellules : double-clic pour l'ouvrir. Le jeu s'en sert aussi pour le butin des armes (AmmoBox).

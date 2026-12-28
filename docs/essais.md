@@ -8,20 +8,20 @@ bancs, les contrôles avant une version, l'état de chaque fonction en jeu et le
 | Banc | Ce qu'il vérifie |
 |---|---|
 | `dev/test_effect.lua` (20 cas) | Simule l'effet du rayon hors jeu, avec le comportement vérifié du jeu : un tir tue (santé 0,5 à 3,8, bras ou jambe, corps, tête, dégâts minuscules), tir ignoré, deux tirs, désintégration visuelle, autre arme, côtés joueur et serveur du multijoueur ; option désactivée (tir qui porte, tir ignoré, mort du tir, zombie contrôlé ailleurs) ; précision du script = celle du mod ; 0.5.2 : chez un autre joueur, la mort reçue avant le coup relayé (squelette si le tueur tient le pistolet à rayons ou celui de 1954 ; pas pour une hache, le joueur de ce jeu, un tueur inconnu, ni sur le serveur) et le même tirage chez le tireur et au serveur malgré des dégâts différents (1,29 et 3,47) ; coup de crosse ou coup de pied, arme à rayon en main (solo, serveur, tireur ; en visant ou non ; pistolet de 1954 ; option désactivée) : jamais compté comme un tir. La santé y est un float, comme dans le jeu (`string.pack`). Les bugs des 0.2.2 et 0.2.4 y échouent. Sans argument, il lit `mod/.../RRG_Effect.lua`. |
-| `dev/test_1954.lua` (21 cas) | Le pistolet de 1954, avec les fichiers du mod et ceux du jeu (chemin réglable par `PZ_MEDIA`) : objets et stats (4 cellules, portée 12, usure 40, même rayon), sons, icônes, traductions des 8 dossiers de langue ; recette et réparation (objets du jeu qui existent) ; modèles (`.x` relus : sens des faces, budget, bout du canon, crosse sur le M9, pose au sol calculée comme `ItemModelRenderer.init`) ; effet du rayon avec cette arme (un tir tue, tirs ignorés, désintégration, côtés joueur et serveur, multiplicateur, précision, pistolet déjà en main à l'arrivée : solo, joueur, serveur, 0.5.6) ; éclair vert ; crépitement de la mort joué chez chaque joueur pour lui seul, pour les deux armes (0.5.1) ; butin chargé sur `ProceduralDistributions.lua` du jeu ; limites de Kahlua sur tous les fichiers Lua (`luac -p`, `goto`, `math.random`, `os.clock`, `next()`, chaînes ASCII). |
-| `dev/mutations_1954.py` (65 mutations) | Casse le mod de 65 façons, sur une copie, et vérifie que `dev/test_1954.lua` ou `dev/test_effect.lua` (0.5.2) échoue à chaque fois : arme oubliée par l'effet, mauvais chiffres, objet du jeu inexistant, mauvaise liste ou mauvais poids de butin, pose au sol fausse, main décalée, son inconnu, accent dans une chaîne Lua, `math.random`, une clé absente en russe ou en espagnol du Mexique, 3 mutations du crépitement (0.5.1), 6 du multijoueur (0.5.2 : squelette chez les autres joueurs, tirage qui dépend des dégâts…), 4 du coup de crosse (0.5.2), 7 du pistolet déjà en main à l'arrivée (0.5.6)… |
+| `dev/test_1954.lua` (23 cas) | Le pistolet de 1954, avec les fichiers du mod et ceux du jeu (chemin réglable par `PZ_MEDIA`) : objets et stats (4 cellules, portée 12, usure 40, même rayon), sons, icônes, traductions des 8 dossiers de langue ; recette et réparation (objets du jeu qui existent) ; modèles (`.x` relus : sens des faces, budget, bout du canon, crosse sur le M9, pose au sol calculée comme `ItemModelRenderer.init`) ; effet du rayon avec cette arme (un tir tue, tirs ignorés, désintégration, côtés joueur et serveur, multiplicateur, précision, pistolet déjà en main à l'arrivée : solo, joueur, serveur, 0.5.6) ; éclair vert ; crépitement de la mort joué chez chaque joueur pour lui seul, pour les deux armes (0.5.1) ; butin chargé sur `ProceduralDistributions.lua` du jeu ; limites de Kahlua sur tous les fichiers Lua (`luac -p`, `goto`, `math.random`, `os.clock`, `next()`, chaînes ASCII). |
+| `dev/mutations_1954.py` (74 mutations) | Casse le mod de 74 façons, sur une copie, et vérifie que `dev/test_1954.lua` ou `dev/test_effect.lua` (0.5.2) échoue à chaque fois : arme oubliée par l'effet, mauvais chiffres, objet du jeu inexistant, mauvaise liste ou mauvais poids de butin, pose au sol fausse, main décalée, son inconnu, accent dans une chaîne Lua, `math.random`, une clé absente en russe ou en espagnol du Mexique, 3 mutations du crépitement (0.5.1), 6 du multijoueur (0.5.2 : squelette chez les autres joueurs, tirage qui dépend des dégâts…), 4 du coup de crosse (0.5.2), 7 du pistolet déjà en main à l'arrivée (0.5.6)… |
 
 Lua 5.3 ou plus récent (`brew install lua`) pour imiter la santé en nombre à virgule du jeu. Le compte des mutations
-comprend les 2 mutations de fichiers (`FILE_OPS` : icône absente, modèle remplacé) : 63 changements de texte + 2 =
-65 (compté le 2026-12-17 ; 58 le 2026-12-05). En 0.5.1, il y en avait 48 (46 + 2) : le CHANGELOG de la 0.5.1 et l'ancienne version de
+comprend les 2 mutations de fichiers (`FILE_OPS` : icône absente, modèle remplacé) : 66 changements de texte + 2 =
+74 (compté le 2026-12-27 ; 65 le 2026-12-17, 58 le 2026-12-05). En 0.5.1, il y en avait 48 (46 + 2) : le CHANGELOG de la 0.5.1 et l'ancienne version de
 cette page disaient 46, sans les 2 mutations de fichiers.
 
 ## Avant chaque version
 
 - `luac -p` sur chaque fichier Lua du mod ;
 - `lua dev/test_effect.lua` doit passer (20 cas) ;
-- `lua dev/test_1954.lua` doit passer (21 cas) ;
-- `python3 -I -B dev/mutations_1954.py` : les 65 mutations doivent être tuées (un des deux bancs échoue sur chacune) ;
+- `lua dev/test_1954.lua` doit passer (23 cas) ;
+- `python3 -I -B dev/mutations_1954.py` : les 74 mutations doivent être tuées (un des deux bancs échoue sur chacune) ;
 - `python3 -I -B <skill pz-mod-docs>/scripts/kahlua_limits.py mod` : aucune fonction au-dessus de 200 locales ;
 - `python3 -I -B <skill pz-mod-docs>/scripts/check_translations.py . --game "<dossier Java du jeu>"` ;
 - les appels Lua sont vérifiés contre Umbrella et contre les fonctions de base du jeu (Kahlua et `stdlib.lua`) ;
@@ -54,7 +54,10 @@ eu lieu le 2026-12-05 (serveur dédié local et deux jeux sur le même Mac). Le 
 | Pistolet de 1954 | ✅ général | 0.5.0, 2026-12-04 : « c'est ok », sans détail des 7 points du CHANGELOG |
 | Peinture de la 0.4.1 (main, sol, tir depuis le bout du canon, cellule, boîte, revue, icônes) | ⏳ | pas notée au CHANGELOG |
 | Recettes d'assemblage et de cellules, rangement dans une boîte, réparation | ✅ | 0.5.5, 2026-12-17, serveur dédié (banc de pz-modkit, Électricité 4) : assemblage (état 10/10), 4 cellules d'une pile, cellules d'une batterie de voiture, réparation 3 → 4 sur 10 (3 débris), boîte ouverte (+16) et refaite (−16) ; la revue apprend la recette (serveur et joueur d'accord) ; pistolet de 1954 fini |
-| Apprentissage à Électricité 8 et par « Recherche d'artisanat » | ⏳ | — |
+| Apprentissage par « Recherche d'artisanat » (Électricité 3) ; « Afficher les recettes » sur la revue | ✅ | 2026-12-28, serveur dédié (0.5.7) ; la recherche n'apparaissait jamais avant |
+| Assemblage avec un pistolet chargé et un vide : le vide est pris | ✅ | 2026-12-28, dédié, hébergé et solo (0.5.7) |
+| Poudre tirée des balles, cellules intactes ; cellules dans la cartouchière | ✅ | 2026-12-28, serveur dédié (0.5.7) |
+| Apprentissage à Électricité 8 | ⏳ | — |
 | Multiplicateur de butin, butin des laboratoires et des librairies (0.2.7) | ⏳ | — |
 | « Relire » sur la revue (0.2.7) ; infobulles de la 0.4.3 | ⏳ | — |
 | Partie d'avant la 0.2.8 (option activée, précision 90), partie de la 0.3.0 | ⏳ en partie | précision 90 ✅ 0.5.6, 2026-12-17 (pistolet faussé à 50 : à la prise en main, et en main à l'arrivée : dédié, hébergé, solo) ; l'option et la partie de la 0.3.0 ⏳ |
@@ -81,8 +84,8 @@ d'une arme à rayon (« hit zombie… » puis « one-hit kill: health … -> 0.0
 jeu a ignoré le tir, « zombie dead -> skeleton=… » à la mort, « old ray gun: hit chance set to 90 » pour un ancien
 pistolet. En multijoueur, chez un joueur qui n'a pas tiré (0.5.2) : « zombie … killed by … holding a ray weapon
 (another player): skeleton here too ». Coup de crosse ou de pied, arme à rayon en main (0.5.2) : « shove zombie …
-with a ray weapon in hand (not a shot) ». Option désactivée : « disintegrate… », « disintegrate cancelled… »,
-« disintegrate left to the side that controls this zombie… ».
+with a ray weapon in hand (not a shot) ». Option désactivée : « disintegrate… », « disintegrate cancelled… », en
+solo et sur le serveur seulement (0.5.7).
 
 **Mode debug.** Avec `-debug`, Ctrl+A et Ctrl+D sont des raccourcis cachés du jeu : apparition d'un taureau (plante
 en solo) et mort instantanée (`NetworkPlayerAI.checkDebugInput`). Si Ctrl sert à viser, visez au clic droit. Pour

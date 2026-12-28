@@ -4,6 +4,66 @@ Chaque version correspond à une itération : modifications, puis test en jeu. L
 
 Légende des tests : ✅ vérifié en jeu · ❌ problème trouvé · ⏳ pas encore testé
 
+## 0.5.7 — 28/12/2026 (cellules à l'abri de la recette de poudre, zombies tués au bon joueur)
+
+Trouvé en relisant la série par situations de jeu.
+
+### Ce qui change pour les joueurs
+
+- **Les cellules d'énergie ne se changent plus en poudre à canon.** La recette du jeu qui tire de la poudre des munitions
+  les acceptait et les détruisait : en démontant ses balles, on pouvait perdre ses cellules. La cartouchière du jeu les
+  accepte toujours.
+- **Assembler un pistolet à rayons ne détruit plus un pistolet chargé.** La recette prenait le premier pistolet de
+  l'inventaire, avec ses balles, son chargeur et ses accessoires, même quand un pistolet vide était à côté. Elle demande
+  maintenant un pistolet déchargé et sans accessoires ; l'infobulle de la recette le dit.
+- **« Recherche d'artisanat » sur un pistolet à rayons** n'apparaissait jamais. Dès Électricité 3, elle apprend maintenant
+  l'assemblage, sans la revue. Et « Afficher les recettes » sur la revue ouvrait une liste vide.
+- **Écran partagé**, en multijoueur : les zombies tués par le pistolet du joueur 2 étaient comptés au joueur 1.
+- **Multijoueur** : deux joueurs tirent ensemble sur un zombie, le premier rate et le second le tue : le second ne voyait pas
+  ce zombie dans ses tués avant de se reconnecter. Corrigé aussi quand l'autre tient l'arme d'un autre mod Knox.
+- **Multijoueur, option « Un tir tue un zombie » désactivée** : un zombie pouvait se désintégrer chez un joueur et rester
+  vivant pour le serveur et les autres. Le serveur décide maintenant seul.
+- **Multijoueur** : un autre joueur qui repoussait un zombie en visant, un pistolet à rayons en main, faisait un éclair vert
+  sans tirer.
+- **Option *Multiplicateur de butin du pistolet à rayons* changée sur un serveur en marche** : elle ne comptait qu'au redémarrage suivant. Elle est maintenant
+  prise en compte en 10 minutes de jeu, pour les meubles pas encore ouverts.
+
+- Les infobulles de la revue et du pistolet de 1954 avaient des lignes trop longues, qui sortaient de l'écran. Elles sont
+  coupées, dans les 9 langues.
+
+### Technique
+
+- `RRG_Items.txt` : `EnergyCell` sans l'étiquette `base:ammo`, que `GatherGunpowder` demande (`mode:destroy`).
+  `RRG_AmmoStrap.lua` (nouveau, `lua/server`) enveloppe `AcceptItemFunction.AmmoStrap_Bullets`, qui la demandait aussi. Le
+  réglage du butin des munitions suit `DisplayCategory = Ammo`, inchangé.
+- `RRG_Recipes.lua` (nouveau, `lua/shared`) : `RetroRayGun.emptyGun`, `OnTest` de `RRG_AssembleRayGun`. Essayé avec les vraies
+  classes du jeu 42.23.0, sans fenêtre : pistolet chargé seul, refusé et intact ; chargé et vide, le vide est pris dans
+  les deux ordres.
+- `RRG_Effect.lua` (`RRG.localPlayer`, `sendKills`) et `RRG_KillsClient.lua` : une connexion porte plusieurs joueurs et
+  reçoit la réponse du serveur une seule fois ; elle dit maintenant le joueur visé (`onlineID`).
+- `RRG_Recipes.txt` : `RRG_AssembleRayGun` dans `module Base`. Un objet ou une revue ne donne que le nom court d'une recette,
+  et le jeu ne le cherche que dans `Base` (`getCraftRecipe`, `getResearchableRecipes`). Essayé avec les vraies classes du jeu
+  42.23.0 : proposée à Électricité 3, 4 et 6, pas à 0 ni 2, puis apprise. La recette déjà apprise et son étoile de favori
+  suivent le nom court : elles restent.
+- `RRG_Effect.lua` (`doom`, `restoreIgnored`) : tous les tireurs d'un même tick sont gardés, plus seulement le premier ; un
+  zombie déjà à 0,0001 est noté quand même, sans santé à rendre.
+- `RRG_Effect.lua` (`disintegratePending`) : `Kill` seulement en solo et sur le serveur (`not isClient()`), plus d'après
+  `isLocal()`, vrai aussi chez le joueur qui contrôle le zombie : chaque côté faisait son propre tirage.
+- `RRG_ClientFX.lua` : `OnWeaponSwing` d'un autre joueur sort sur `isDoShove()`.
+- `dev/test_effect.lua` : cas « écran partagé » et « seul le serveur désintègre ».
+- README et page Workshop : un zombie touché par le rayon ne devient un squelette sans nouveau coup que dans les
+  4 secondes (`RRG.RAY_HIT_MS`) ; recettes et réparation ne sont plus dites « pas vues en jeu » (vues le 17/12/2026).
+
+### Tests en jeu
+
+- Hors jeu ✅ : `dev/test_effect.lua` (20 cas), `dev/test_1954.lua` (23 cas), `dev/mutations_1954.py` (78 / 78).
+- ✅ Serveur dédié, partie hébergée et solo (28/12/2026) : assemblage avec un pistolet chargé et un vide : le vide est pris, le
+  chargé garde ses 10 balles.
+- ✅ Serveur dédié : « Recherche d'artisanat » sur un pistolet à rayons (Électricité 3) ; « Afficher les recettes » sur la
+  revue ; poudre tirée d'une balle, les 10 cellules intactes ; cellules et balles dans la cartouchière.
+- ⏳ À deux : option « Un tir tue » désactivée et désintégration à 50 % ; pas d'éclair quand l'autre pousse en visant.
+- ⏳ Écran partagé en jeu (il faut une seconde manette).
+
 ## 0.5.6 — 17/12/2026 (pistolet déjà en main à l'arrivée dans la partie)
 
 Trouvé pendant la campagne d'essais du 17/12/2026 (banc de pz-modkit, serveur dédié, jeu 42.23.0). Un pistolet tenu

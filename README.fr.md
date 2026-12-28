@@ -12,7 +12,7 @@ une jambe, et le laisse en squelette ; certains se désintègrent dans un éclai
 d'énergie, faites avec la charge d'une pile ou d'une batterie de voiture. Et, dans la vitrine d'un prêteur sur gages,
 le pistolet à rayons inachevé d'un enfant de 1954 attend encore ses deux amplis.
 
-Version **0.5.6** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `RetroRayGun` · Workshop : [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
+Version **0.5.7** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `RetroRayGun` · Workshop : [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
 
 <!-- in-game animation: coming -->
 
@@ -136,7 +136,7 @@ d'Électricité demandent un tournevis, qui est gardé.
 
 | Recette | Compétence | Ingrédients |
 |---|---|---|
-| **Assembler un pistolet à rayons** | Électricité 4 | 1 pistolet du jeu non cassé (Pistolet M9, Pistolet M1911, Pistolet D-E, Revolver M36, Revolver M625 ou Magnum), 10 Pièces électroniques, 2 Amplificateurs non cassés, 1 Ampoule, 2 Piles non vides |
+| **Assembler un pistolet à rayons** | Électricité 4 | 1 pistolet du jeu non cassé (Pistolet M9, Pistolet M1911, Pistolet D-E, Revolver M36, Revolver M625 ou Magnum), déchargé et sans accessoires, 10 Pièces électroniques, 2 Amplificateurs non cassés, 1 Ampoule, 2 Piles non vides |
 | **Fabriquer des cellules d'énergie** → 4 cellules | Électricité 2 | la moitié de la charge d'une Pile, 2 Pièces électroniques |
 | **Fabriquer des cellules d'énergie (batterie de voiture)** → 4 cellules | Électricité 3 | 2 % de la charge d'une Batterie de voiture, 2 Pièces électroniques |
 | **Finir le pistolet à rayons de 1954** | Électricité 2 | 1 Pistolet à rayons de 1954 (inachevé), 2 Amplificateurs non cassés, 1 Fil électrique |
@@ -241,7 +241,7 @@ une partie hébergée :
 | Quoi | Qui s'en charge |
 |---|---|
 | Un tir tue, squelette | le serveur tue le zombie par le chemin normal du jeu et envoie sa mort à tous ; chaque joueur en fait un squelette, les autres joueurs d'après l'arme que le tueur a en main |
-| Tirage de la désintégration | chaque machine, avec le même résultat (il ne dépend que du zombie) |
+| Tirage de la désintégration | chaque machine, avec le même résultat (il ne dépend que du zombie) ; avec « Un tir tue un zombie » désactivée, le serveur seul |
 | Éclairs verts, crépitement | chaque joueur, pour lui seul : chacun voit l'éclair du tir d'un autre joueur et entend le crépitement une fois |
 | Butin | le serveur |
 
@@ -297,13 +297,13 @@ Le détail, avec le code du jeu qui prouve chaque point : [docs/technique.md](do
 
 ## Limites connues
 
-- Un zombie touché par le rayon qui meurt ensuite sans nouveau coup d'arme (feu, chute…) devient quand même un
-  squelette.
+- Un zombie touché par le rayon qui meurt dans les 4 secondes sans nouveau coup d'arme (feu, chute…) devient quand même
+  un squelette.
 - Le Pistolet à rayons de 1954 (inachevé) ne se voit pas dans la main, comme beaucoup d'objets du jeu.
 - Multijoueur : un zombie achevé d'un coup de pied par un joueur qui tient l'un des deux pistolets à rayons devient un
   squelette chez les autres joueurs, mais pas chez lui.
-- Multijoueur, risque lu dans le code du jeu, pas encore vérifié : avec « Un tir tue un zombie » désactivée, un
-  zombie désintégré pourrait compter deux fois, ou ne mourir que pour un seul joueur.
+- Multijoueur, avec « Un tir tue un zombie » désactivée : un zombie que vous tuez peut manquer dans vos « Zombies tués »
+  jusqu'à votre prochaine connexion. Le jeu le fait avec toutes ses armes ; le serveur, lui, compte juste.
 - Pas encore essayés en jeu : le multiplicateur de butin, les quatre dernières langues ([docs/essais.md](docs/essais.md)).
 
 ## Langues

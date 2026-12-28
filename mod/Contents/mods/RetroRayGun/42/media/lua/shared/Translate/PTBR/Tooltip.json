@@ -1,8 +1,9 @@
 {
     "Tooltip_RRG_RayGun": "Montada a partir dos planos de uma revista pulp de 1954.<br>Um tiro que acerta mata um zumbi (opção do sandbox).<br>Zumbis mortos pelo raio viram esqueletos; alguns se desintegram.<br>Munição: células de energia. Nunca emperra. Mais silenciosa que uma arma de fogo.",
+    "Tooltip_RRG_AssembleRayGun": "Usa uma pistola descarregada: sem balas, sem carregador e sem acessórios.",
     "Tooltip_RRG_EnergyCell": "Munição para a pistola de raios.",
     "Tooltip_RRG_EnergyCellBox": "Contém 16 células de energia.",
-    "Tooltip_RRG_RayGunMagazine": "Uma revista pulp de 1954. As páginas centrais, assinadas por \"Doutor Terça\", explicam como transformar uma pistola em uma pistola de raios. Em 1954, ninguém conseguiu fazer funcionar.",
-    "Tooltip_RRG_RayPistol1954Unfinished": "A pistola de raios de uma criança, montada em 1954 sobre um brinquedo de lata, seguindo um programa infantil de TV, e nunca terminada. Dois encaixes vazios em cima. Num pedaço de fita, a lápis: \"2 amplis\".",
-    "Tooltip_RRG_RayPistol1954": "Faltavam dois amplis. Ela esperou trinta e nove anos.<br>O raio da pistola de raios num brinquedo de lata: 4 células por carga, menos alcance, desgasta duas vezes mais rápido.<br>Um tiro que acerta mata um zumbi (opção do sandbox). Zumbis mortos pelo raio viram esqueletos; alguns se desintegram.<br>Munição: células de energia. Conserte com um Amplificador."
+    "Tooltip_RRG_RayGunMagazine": "Uma revista pulp de 1954. As páginas centrais, assinadas por \"Doutor Terça\", explicam como<br>transformar uma pistola em uma pistola de raios. Em 1954, ninguém conseguiu fazer funcionar.",
+    "Tooltip_RRG_RayPistol1954Unfinished": "A pistola de raios de uma criança, montada em 1954 sobre um brinquedo de lata,<br>seguindo um programa infantil de TV, e nunca terminada.<br>Dois encaixes vazios em cima. Num pedaço de fita, a lápis: \"2 amplis\".",
+    "Tooltip_RRG_RayPistol1954": "Faltavam dois amplis. Ela esperou trinta e nove anos.<br>O raio da pistola de raios num brinquedo de lata:<br>4 células por carga, menos alcance, desgasta duas vezes mais rápido.<br>Um tiro que acerta mata um zumbi (opção do sandbox).<br>Zumbis mortos pelo raio viram esqueletos; alguns se desintegram.<br>Munição: células de energia. Conserte com um Amplificador."
 }

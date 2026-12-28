@@ -13,6 +13,7 @@ sons. Les bancs d'essai et les contrôles avant une version sont dans [essais.md
 | `mod/.../42/media/lua/shared/RetroRayGun/RRG_Effect.lua` | effet du rayon (un tir tue, squelette, désintégration), précision des anciens pistolets et multiplicateur de dégâts |
 | `mod/.../42/media/lua/client/RetroRayGun/RRG_ClientFX.lua` | éclairs verts et son de désintégration |
 | `mod/.../42/media/lua/server/RetroRayGun/RRG_Loot.lua` | butin du pistolet, des cellules, de la boîte, de la revue et du pistolet de 1954 inachevé |
+| `mod/.../42/media/lua/server/RetroRayGun/RRG_AmmoStrap.lua` | la cartouchière du jeu accepte les cellules (0.5.7) |
 | `mod/.../42/media/sandbox-options.txt` | options de partie |
 | `mod/.../42/media/lua/shared/Translate/` | traductions (EN, FR, ES, ES_MX, ES_CL, AR, PTBR, RU, CN) |
 | `make_model.py` | le constructeur du pistolet : génère le modèle 3D (`.x`), sa texture peinte et les icônes du pistolet et de la cellule ; style A « émail passé » par défaut (`--style=B` ou `--style=C` pour les deux autres variantes montrées au joueur) |

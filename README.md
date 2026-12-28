@@ -12,7 +12,7 @@ as a skeleton; some disintegrate in a green flash. It runs on energy cells, made
 battery. And somewhere in a pawn shop display case, a child's unfinished ray pistol from 1954 is still waiting for its
 two amps.
 
-Version **0.5.6** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `RetroRayGun` · Workshop: [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
+Version **0.5.7** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `RetroRayGun` · Workshop: [3851402377](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)
 
 <!-- in-game animation: coming -->
 
@@ -131,7 +131,7 @@ screwdriver, which you keep.
 
 | Recipe | Skill | Ingredients |
 |---|---|---|
-| **Assemble Ray Gun** | Electrical 4 | 1 unbroken handgun from the game (M9 Pistol, M1911 Pistol, B-F Pistol, SN38 Revolver, Patrol Revolver or Magnum), 10 Scrap Electronics, 2 unbroken Amplifiers, 1 Light Bulb, 2 non-empty Batteries |
+| **Assemble Ray Gun** | Electrical 4 | 1 unbroken handgun from the game (M9 Pistol, M1911 Pistol, B-F Pistol, SN38 Revolver, Patrol Revolver or Magnum), unloaded and without attachments, 10 Scrap Electronics, 2 unbroken Amplifiers, 1 Light Bulb, 2 non-empty Batteries |
 | **Make Energy Cells** → 4 cells | Electrical 2 | half the charge of a Battery, 2 Scrap Electronics |
 | **Make Energy Cells (Car Battery)** → 4 cells | Electrical 3 | 2% of the charge of a Car Battery, 2 Scrap Electronics |
 | **Finish the 1954 Ray Pistol** | Electrical 2 | 1 1954 Ray Pistol (unfinished), 2 unbroken Amplifiers, 1 Electrical Wire |
@@ -233,7 +233,7 @@ hosted games alike:
 | What | Who handles it |
 |---|---|
 | One-shot kill, skeleton | the server kills the zombie through the game's normal path and sends its death to everyone; each player turns it into a skeleton, other players based on the weapon the killer holds |
-| Disintegration roll | every machine, with the same result (it only depends on the zombie) |
+| Disintegration roll | every machine, with the same result (it only depends on the zombie); with "One shot kills a zombie" off, the server alone |
 | Green flashes, crackle | each player, for themselves: everyone sees another player's shot flash and hears the crackle once |
 | Loot | the server |
 
@@ -285,12 +285,13 @@ Full details, with the game code each point was checked against (in French): [do
 
 ## Known issues
 
-- A zombie hit by the ray that later dies without another weapon hit (fire, a fall…) still turns into a skeleton.
+- A zombie hit by the ray that dies within the next 4 seconds without another weapon hit (fire, a fall…) still turns
+  into a skeleton.
 - The 1954 Ray Pistol (unfinished) does not show in your hand, like many game items.
 - Multiplayer: a zombie finished off with a kick by a player holding either ray gun turns into a skeleton for the other
   players, but not for that player.
-- Multiplayer risk, read in the game code, not yet checked: with "One shot kills a zombie" off, a disintegrated zombie
-  might count twice, or die for one player only.
+- Multiplayer, with "One shot kills a zombie" off: a zombie you kill may be missing from your "Zombies Killed" until you
+  reconnect. The game does this with every weapon; the server's own count is right.
 - Not yet tested in game: the loot multiplier, the four newest languages
   ([docs/essais.md](docs/essais.md), in French).
 

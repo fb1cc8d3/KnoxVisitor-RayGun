@@ -3,7 +3,8 @@
 
     - Assembler le pistolet : recette à apprendre, avec la revue RetroRayGun.RayGunMagazine
       (ou automatiquement au niveau 8 en Électricité, comme la radio HAM du jeu).
-      L'arme fabriquée hérite de l'état du pistolet utilisé.
+      L'arme fabriquée hérite de l'état du pistolet utilisé. Un pistolet chargé ou équipé d'accessoires n'est pas pris
+      (OnTest, RRG_Recipes.lua).
     - Finir le pistolet de 1954 (0.5.0) : le jouet inachevé + 2 amplificateurs + 1 fil électrique, Électricité 2,
       connue de tous.
     - Cellules : on paie avec la CHARGE d'une pile, pas avec la pile entière. Pour un objet qui
@@ -12,16 +13,19 @@
       (UseDelta 0.00001), donc 2000 = 2 % ; elle se recharge sur un générateur.
     mode:keep = l'outil n'est pas consommé.
 */
-module RetroRayGun
+/* Dans le module Base, comme les recettes du jeu : une revue ou un objet ne donne que le nom court de la recette, que le
+   jeu cherche dans Base. Rangée dans RetroRayGun, elle manquait au menu « Afficher les recettes » de la revue et la « Recherche
+   d'artisanat » n'apparaissait jamais sur le pistolet à rayons. */
+module Base
 {
-    imports { Base }
-
     craftRecipe RRG_AssembleRayGun
     {
         timedAction = MakingElectrical,
         time = 400,
         NeedToBeLearn = true,
         AutoLearnAny = Electricity:8,
+        OnTest = RetroRayGun.emptyGun,
+        Tooltip = Tooltip_RRG_AssembleRayGun,
         Tags = InHandCraft,
         category = Electrical,
         SkillRequired = Electricity:4,
@@ -40,6 +44,11 @@ module RetroRayGun
             item 1 RetroRayGun.RayGun,
         }
     }
+}
+
+module RetroRayGun
+{
+    imports { Base }
 
     /* Finir le pistolet de 1954 (0.5.0) : il ne lui manque que les deux amplis (et un bout de fil). Connue de
        tous, sans revue : le jouet montre lui-même ce qui manque (« 2 amplis », au crayon, sur le ruban).

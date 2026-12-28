@@ -6,7 +6,7 @@
 RetroRayGun = RetroRayGun or {}   -- shared/ est chargé avant client/ : RRG_Effect.lua a déjà rempli la table
 
 local function onServerCommand(module, command, args)
-    if module ~= "RetroRayGun" or command ~= RetroRayGun.CMD_KILLS then return end
-    RetroRayGun.receiveKills(getSpecificPlayer(0), args)
+    if module ~= "RetroRayGun" or command ~= RetroRayGun.CMD_KILLS or type(args) ~= "table" then return end
+    RetroRayGun.receiveKills(RetroRayGun.localPlayer(args.onlineID), args)
 end
 Events.OnServerCommand.Add(onServerCommand)

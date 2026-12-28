@@ -114,8 +114,8 @@ et change le zombie en squelette au moment de sa mort.
      `zombie:Kill(arme, tireur)` puis ajoute le zombie au compteur du tireur (`Kill` ne le fait pas, vérifié :
      `IsoGameCharacter.Kill`). Si la santé n'a pas bougé, le jeu a ignoré le tir (vérifié :
      `CombatManager.getHitData`) : rien ne se passe.
-  3. Seul le côté qui contrôle le zombie le tue : `zombie:isLocal()`, toujours vrai en solo. `isRemoteZombie()` ne
-     convient pas : il vaut vrai en solo, faute de propriétaire réseau (❌ en 0.2.4, corrigé en 0.2.5 ; vérifié :
+  3. En multijoueur, seul le serveur fait le tirage et tue (`not isClient()`, 0.5.7) ; jusqu'à la 0.5.6, c'était
+     `zombie:isLocal()`, vrai aussi chez le joueur qui contrôle le zombie. `isRemoteZombie()` ne convient pas non plus : il vaut vrai en solo, faute de propriétaire réseau (❌ en 0.2.4, corrigé en 0.2.5 ; vérifié :
      `NetworkZombieComponent.isRemote`, `NetworkComponent.isLocal`).
   4. Le Lua du jeu (Kahlua) n'a pas `next()` : le mod compte lui-même les zombies en attente (❌ en 0.2.2, corrigé
      en 0.2.3).
@@ -247,12 +247,15 @@ ont un poids de 1 à 2.
 - **Recettes.** Pour une entrée qui se vide (pile, batterie), le nombre compte des utilisations : `71 [Base.Battery]`
   = la moitié d'une pile (`UseDelta 0.007`), `2000` = 2 % d'une batterie de voiture (`UseDelta 0.00001`). Les 2 piles
   de l'assemblage portent `ItemCount` : ce sont des piles entières (vérifié : `InputScript.isUsesPartialItem`). Le
-  pistolet assemblé hérite de l'état du pistolet utilisé (`InheritCondition`). Le double-clic sur la boîte demande le
+  pistolet assemblé hérite de l'état du pistolet utilisé (`InheritCondition`), qui doit être déchargé et sans accessoires
+  (`OnTest`, `RRG_Recipes.lua` : la recette le détruit avec ce qu'il contient). Le double-clic sur la boîte demande le
   nom complet de la recette, `RetroRayGun.RRG_OpenEnergyCellBox` (❌ en 0.1.0, corrigé en 0.2.0 ; un nom sans module
   est cherché dans `Base` : `ScriptBucketCollection.getScript`).
 - **Apprendre l'assemblage** : `NeedToBeLearn = true`, `AutoLearnAny = Electricity:8` (comme la radio HAM de fortune
   du jeu, `recipes/recipes_radio.txt`), et `Researchablerecipes` sur le pistolet à rayons (« Recherche
-  d'artisanat » au clic droit ; ⏳ pas testé en jeu, comme l'apprentissage à Électricité 8).
+  d'artisanat » au clic droit, dès Électricité 3 ; ✅ 2026-12-28, serveur dédié ; ⏳ l'apprentissage à Électricité 8). Cette
+  recette est dans `module Base` depuis la 0.5.7 : un objet et une revue ne donnent que son nom court, que le jeu ne cherche
+  que là. Avant, la recherche n'apparaissait jamais et « Afficher les recettes » ouvrait une liste vide sur la revue.
 - **Catégories** : recettes du pistolet, des cellules et du pistolet de 1954 dans « Électricité »
   (`category = Electrical`), celles de la boîte dans « Empaquetage » (`category = Packing`). La fenêtre de fabrication de
   B42 affiche `IGUI_CraftingCategories_<Catégorie>` (`ISWidgetRecipeCategories.lua`), « Électricité » et « Empaquetage »

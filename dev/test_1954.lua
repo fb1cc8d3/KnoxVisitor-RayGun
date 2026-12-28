@@ -407,6 +407,7 @@ local function float(v) return (string.unpack("f", string.pack("f", v))) end
 
 local player = { class = "IsoPlayer", k = 0 }
 function player:getZombieKills() return self.k end
+function player:getOnlineID() return 20 end
 function player:setZombieKills(v) self.k = v end
 function player:isDoShove() return false end -- des tirs seulement (coup de crosse : dev/test_effect.lua)
 function player:isAiming() return true end
@@ -494,11 +495,18 @@ ok("désintégration visuelle ; multijoueur : chez un joueur santé rendue puis 
 SandboxVars.RetroRayGun.OneHitKill = false
 local o = Zombie(3.0); hit(o, 1.2, true, "body"); tick()
 assert(o.dead and o.killed == 1 and o.skel and o.fx == true, "option désactivée : désintégration par Kill du mod")
-local r = Zombie(2.0); r.remote = true; hit(r, 1.0, true); tick()
-assert(r.killed == nil, "option désactivée : zombie contrôlé ailleurs, pas de Kill ici")
+for _, remote in ipairs({ true, false }) do   -- 0.5.7 : le serveur seul, quel que soit le joueur qui contrôle le zombie
+    CLIENT = true
+    local r = Zombie(2.0); r.remote = remote; hit(r, 1.0, true); tick()
+    assert(r.killed == nil and not r.dead, "option désactivée : pas de Kill chez un joueur")
+    CLIENT = false; SERVER = true
+    r = Zombie(2.0); r.remote = remote; hit(r, 1.0, true); tick()
+    assert(r.killed == 1 and r.dead, "option désactivée : désintégration par le serveur")
+    SERVER = false
+end
 SandboxVars.RetroRayGun.OneHitKill = nil
 SandboxVars.RetroRayGun.DisintegrateChance = 0
-ok("option « Un tir tue » désactivée : désintégration du côté qui contrôle le zombie, comme le pistolet à rayons")
+ok("option « Un tir tue » désactivée : désintégration en solo et par le serveur, jamais chez un joueur, comme le pistolet à rayons")
 
 SandboxVars.RetroRayGun.DamageMultiplier = 2.0
 fire("OnInitGlobalModData")
@@ -584,6 +592,26 @@ assert(lights == 1, "pas d'éclair pour une autre arme")
 getTimestampMs = function() return 5000 end
 tick()
 assert(lights == 0, "éclair éteint")
+-- Le tir d'un autre joueur (0.5.2) : OnWeaponSwing. Pas d'éclair s'il ne vise pas, s'il pousse en visant (0.5.7), avec
+-- une autre arme, ni pour le joueur de ce jeu (il a déjà le sien).
+local later = 5000
+local function swing(aim, shove, isLocal, weapon)
+    later = later + 1000; getTimestampMs = function() return later end
+    tick()                                               -- l'éclair d'avant s'éteint
+    assert(lights == 0, "éclair d'avant éteint")
+    fire("OnWeaponSwing", { class = "IsoPlayer", getX = function() return 5 end, getY = function() return 5 end,
+        getZ = function() return 0 end, isAiming = function() return aim end, isDoShove = function() return shove end,
+        isLocalPlayer = function() return isLocal end }, weapon)
+    return lights
+end
+for _, w in ipairs({ W1954, WRAY }) do
+    assert(swing(true, false, false, w) == 1, "éclair du tir d'un autre joueur")
+    assert(swing(true, true, false, w) == 0, "un autre joueur pousse en visant : pas de tir, pas d'éclair")
+    assert(swing(false, false, false, w) == 0, "un autre joueur ne vise pas : pas d'éclair")
+    assert(swing(true, false, true, w) == 0, "joueur de ce jeu : un seul éclair, celui de OnWeaponSwingHitPoint")
+end
+assert(swing(true, false, false, WAXE) == 0, "autre arme : pas d'éclair")
+getTimestampMs = function() return 5000 end
 -- Crépitement de la mort (0.5.1) : émetteur libre du monde à la place du zombie (IsoWorld.getFreeEmitter(x, y, z),
 -- qui pose setPlayRemoteEvents(false)) et playSoundImpl(nom, false, nil), qui reste chez ce joueur
 -- (FMODSoundEmitter.playSoundImpl -> playClip, aucun paquet). zombie:getEmitter():playSound (z.sound ci-dessous)
@@ -686,8 +714,69 @@ SandboxVars.RetroRayGun.LootMultiplier = 0
 fire("OnInitGlobalModData")
 _, c = entries("RetroRayGun.RayPistol1954Unfinished")
 assert(c == 0 and ItemPickerJava.parsed == 1, "multiplicateur 0 : plus rien ; le serveur relit le butin")
+-- 0.5.7 : l'option changée sur un serveur en marche
+SandboxVars.RetroRayGun.LootMultiplier = 2
+fire("EveryTenMinutes"); fire("EveryTenMinutes")
+got, c = entries("RetroRayGun.RayPistol1954Unfinished")
+assert(c == nwant and near(got.Antiques, 1.2, 1e-9) and ItemPickerJava.parsed == 2, "option changée en cours de partie : prise en 10 minutes, une relecture")
+SandboxVars.RetroRayGun.LootMultiplier = 0
+fire("EveryTenMinutes")
 SERVER = false
 ok("multiplicateur de butin (2 : poids doublés ; 0 : jamais) ; le serveur relit le butin, pas les joueurs")
+
+-- 0.5.7 : la recette du jeu GatherGunpowder détruit tout objet base:ammo et rend de la poudre à canon
+local gather = assert(block(read(GAME .. "/scripts/generated/recipes/recipes_ammunition.txt"), "craftRecipe GatherGunpowder"))
+assert(gather:find("tags[base:ammo] mode:destroy", 1, true), "la recette de poudre du jeu a changé : à relire")
+for name in read(MEDIA .. "/scripts/RetroRayGun/RRG_Items.txt"):gmatch("\n%s*item%s+([%w_]+)") do
+    local tags = param(assert(block(read(MEDIA .. "/scripts/RetroRayGun/RRG_Items.txt"), "item " .. name .. "\n")), "Tags") or ""
+    assert(not (";" .. tags:gsub("%s", "") .. ";"):find(";base:ammo;", 1, true), name .. " : changé en poudre à canon par la recette du jeu")
+end
+ItemTag = { AMMO = "base:ammo", SHOTGUN_SHELL = "base:shotgunshell" }
+dofile(GAME .. "/lua/server/Items/AcceptItemFunction.lua")
+dofile(MEDIA .. "/lua/server/RetroRayGun/RRG_AmmoStrap.lua")
+local function thing(fullType, ...)
+    local tags = {}
+    for _, t in ipairs({ ... }) do tags[t] = true end
+    return { getFullType = function() return fullType end, hasTag = function(_, t) return tags[t] == true end }
+end
+local accepts = AcceptItemFunction.AmmoStrap_Bullets
+assert(accepts({}, thing("RetroRayGun.EnergyCell")) == true, "cartouchière : cellule refusée")
+assert(accepts({}, thing("Base.Bullets9mm", "base:ammo")) == true, "cartouchière : balles du jeu refusées")
+assert(accepts({}, thing("Base.ShotgunShells", "base:ammo", "base:shotgunshell")) == false, "cartouchière : cartouches de fusil acceptées")
+assert(accepts({}, thing("RetroRayGun.EnergyCellBox")) == false, "cartouchière : boîte de cellules acceptée")
+assert(AcceptItemFunction.AmmoStrap_Shells({}, thing("RetroRayGun.EnergyCell")) == false, "cartouchière à cartouches : cellule acceptée")
+ok("cellules : pas changées en poudre à canon par la recette du jeu (étiquette base:ammo) ; la cartouchière du jeu les accepte")
+
+-- 0.5.7 : l'assemblage détruit le pistolet qu'il prend, avec ce qu'il contient : seulement un pistolet déchargé et nu
+do
+    local asm = assert(block(RECIPES, "craftRecipe RRG_AssembleRayGun"), "recette RRG_AssembleRayGun absente")
+    -- le jeu ne cherche le nom court donné par la revue et par la « Recherche d'artisanat » que dans le module Base
+    assert(block(assert(block(RECIPES, "module Base"), "module Base absent"), "craftRecipe RRG_AssembleRayGun"),
+        "assemblage hors du module Base : ni recherche d'artisanat, ni liste de la revue")
+    assert(param(ray, "Researchablerecipes") == "RRG_AssembleRayGun", "pistolet à rayons : recherche d'artisanat absente")
+    assert(asm:find("\n%s*OnTest%s*=%s*RetroRayGun%.emptyGun,"), "assemblage : pistolet pas vérifié")
+    local tip = assert(asm:match("\n%s*Tooltip%s*=%s*([%w_]+),"), "assemblage : rien n'explique le refus d'un pistolet chargé")
+    for dir in sh("ls " .. q(MEDIA .. "/lua/shared/Translate")):gmatch("[^\n]+") do
+        assert(read(MEDIA .. "/lua/shared/Translate/" .. dir .. "/Tooltip.json"):find('"' .. tip .. '"', 1, true), "infobulle absente en " .. dir)
+    end
+    local realInstance = instanceof
+    instanceof = function(o, class) return class == "HandWeapon" and o.weapon == true end
+    dofile(MEDIA .. "/lua/shared/RetroRayGun/RRG_Recipes.lua")
+    local function gun(ammo, chambered, clip, parts, melee)
+        return { weapon = true, isRanged = function() return not melee end, getCurrentAmmoCount = function() return ammo end,
+            isRoundChambered = function() return chambered end, isContainsClip = function() return clip end,
+            getAllWeaponParts = function() return { isEmpty = function() return parts == 0 end } end }
+    end
+    local test = RetroRayGun.emptyGun
+    assert(test(gun(0, false, false, 0)) == true, "pistolet vide refusé")
+    assert(not test(gun(3, false, false, 0)), "pistolet avec des balles pris")
+    assert(not test(gun(0, true, false, 0)), "pistolet avec une balle dans la chambre pris")
+    assert(not test(gun(0, false, true, 0)), "pistolet avec son chargeur pris")
+    assert(not test(gun(0, false, false, 1)), "pistolet avec un accessoire pris")
+    assert(test(gun(0, false, false, 1, true)) == true and test({}) == true and test(nil) == true, "tournevis ou pièces refusés")
+    instanceof = realInstance
+end
+ok("assemblage : un pistolet chargé, avec chargeur ou accessoire, n'est pas pris ; l'infobulle le dit dans toutes les langues")
 
 print("== G. Limites du Lua du jeu (Kahlua)")
 local files = {}

@@ -1,8 +1,9 @@
 {
     "Tooltip_RRG_RayGun": "Monté d'après les plans d'une revue pulp de 1954.<br>Un tir qui porte tue un zombie (option de partie).<br>Les zombies tués par le rayon se changent en squelettes ; certains se désintègrent.<br>Munitions : cellules d'énergie. Ne s'enraye jamais. Plus discret qu'une arme à feu.",
+    "Tooltip_RRG_AssembleRayGun": "Prend un pistolet déchargé : ni balles, ni chargeur, ni accessoires.",
     "Tooltip_RRG_EnergyCell": "Munition pour le pistolet à rayons.",
     "Tooltip_RRG_EnergyCellBox": "Contient 16 cellules d'énergie.",
-    "Tooltip_RRG_RayGunMagazine": "Une revue pulp de 1954. Ses pages centrales, signées « Docteur Mardi », expliquent comment transformer un pistolet en pistolet à rayons. En 1954, personne n'y est arrivé.",
-    "Tooltip_RRG_RayPistol1954Unfinished": "Un pistolet à rayons d'enfant, monté en 1954 sur un jouet en tôle d'après une émission de télé pour enfants, et jamais fini. Deux coupelles vides sur le dessus. Sur un bout de ruban adhésif, au crayon : « 2 amplis ».",
-    "Tooltip_RRG_RayPistol1954": "Il lui manquait deux amplis. Il a attendu trente-neuf ans.<br>Le rayon du pistolet à rayons, dans un jouet en tôle : 4 cellules par charge, moins de portée, il s'use deux fois plus vite.<br>Un tir qui porte tue un zombie (option de partie). Les zombies tués par le rayon se changent en squelettes ; certains se désintègrent.<br>Munitions : cellules d'énergie. Se répare avec un Amplificateur."
+    "Tooltip_RRG_RayGunMagazine": "Une revue pulp de 1954. Ses pages centrales, signées « Docteur Mardi », expliquent<br>comment transformer un pistolet en pistolet à rayons. En 1954, personne n'y est arrivé.",
+    "Tooltip_RRG_RayPistol1954Unfinished": "Un pistolet à rayons d'enfant, monté en 1954 sur un jouet en tôle d'après une<br>émission de télé pour enfants, et jamais fini. Deux coupelles vides sur le dessus.<br>Sur un bout de ruban adhésif, au crayon : « 2 amplis ».",
+    "Tooltip_RRG_RayPistol1954": "Il lui manquait deux amplis. Il a attendu trente-neuf ans.<br>Le rayon du pistolet à rayons, dans un jouet en tôle :<br>4 cellules par charge, moins de portée, il s'use deux fois plus vite.<br>Un tir qui porte tue un zombie (option de partie).<br>Les zombies tués par le rayon se changent en squelettes ; certains se désintègrent.<br>Munitions : cellules d'énergie. Se répare avec un Amplificateur."
 }

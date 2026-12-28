@@ -45,6 +45,7 @@ local function float(v) return (string.unpack("f", string.pack("f", v))) end
 
 local player = { class = "IsoPlayer", k = 0 }
 function player:getZombieKills() return self.k end
+function player:getOnlineID() return 20 end
 function player:setZombieKills(v) self.k = v end
 -- Coup de crosse ou coup de pied en cours (IsoLivingCharacter.isDoShove) ; viser (isAiming : seulement
 -- pour la mutation qui s'y fierait). Un tir : ni l'un ni l'autre posé, isDoShove() faux.
@@ -263,12 +264,27 @@ tick()
 assert(d1.killed == 1, "deux tirs avant le tick")
 ok("deux tirs avant le tick : un seul Kill")
 
--- 5. Zombie contrôlé par un autre joueur (multijoueur) : pas de Kill ici.
-local r = Zombie(2.0); r.remote = true
-hit(r, 1.0, true)
-tick()
-assert(r.killed == nil, "zombie contrôlé ailleurs")
-ok("zombie contrôlé ailleurs : pas de Kill ici")
+-- 5. Multijoueur (0.5.7) : jamais de Kill chez un joueur, même quand il contrôle le zombie ; le serveur le fait, même
+-- quand un joueur contrôle le zombie, et envoie le compte des tués.
+for _, remote in ipairs({ true, false }) do
+    CLIENT = true
+    local r = Zombie(2.0); r.remote = remote
+    k = player.k
+    hit(r, 1.0, true)
+    tick()
+    assert(r.killed == nil and not r.dead and player.k == k, "désintégré chez un joueur : vivant sur le serveur")
+    r:Kill()   -- la mort envoyée par le serveur
+    assert(r.skel == true, "mort envoyée par le serveur : squelette chez le tireur")
+    CLIENT, SERVER = false, true
+    local s = Zombie(2.0); s.remote = remote
+    local sent = #SENT
+    k = player.k
+    hit(s, 1.0, true)
+    tick()
+    assert(s.killed == 1 and s.skel == true and player.k == k + 1 and #SENT == sent + 1, "serveur : désintégré, compté, envoyé")
+    SERVER = false
+end
+ok("multijoueur, option désactivée : seul le serveur désintègre ; squelette chez le tireur à la mort envoyée")
 
 -- La précision de base du script (RRG_Items.txt) est celle que le mod donne aux anciens pistolets.
 local items = EFFECT:gsub("lua/shared/RetroRayGun/RRG_Effect%.lua$", "scripts/RetroRayGun/RRG_Items.txt")
@@ -433,7 +449,34 @@ tick()
 assert(kz.dead, "tué sur le serveur")
 local got = nil
 for _, s in ipairs(SENT) do if s.c == "kills" then got = s end end
-assert(got and got.p == player and got.m == "RetroRayGun" and got.a.n == player:getZombieKills(), "compte envoyé au tueur")
+assert(got and got.p == player and got.m == "RetroRayGun" and got.a.n == player:getZombieKills()
+    and got.a.onlineID == player:getOnlineID(), "compte envoyé au tueur, avec son identifiant")
+-- 0.5.7 : deux joueurs touchent le même zombie dans le même tick ; le jeu ignore le premier tir et tue avec le second.
+-- Chacun reçoit son compte (le second ne le recevait pas).
+do
+    local second = { class = "IsoPlayer", k = 7, getOnlineID = function() return 33 end, isDoShove = function() return false end,
+        getZombieKills = function(self) return self.k end }
+    local z2 = Zombie(2.2)
+    SENT = {}
+    hit(z2, 0.9, false)                                                  -- premier tireur : ignoré
+    handlers.OnWeaponHitCharacter(second, z2, ray, 0.9); z2.h = 0; second.k = 8; z2:die()   -- le second tue
+    tick()
+    local n1, n2
+    for _, s in ipairs(SENT) do if s.c == "kills" then if s.p == player then n1 = s.a.n elseif s.p == second then n2 = s.a.n end end end
+    assert(n2 == 8, "deux tireurs : le second, qui a tué, ne reçoit pas son compte")
+    assert(n1 == player:getZombieKills(), "deux tireurs : le premier garde le sien")
+    -- 0.5.7 : la santé déjà descendue dans ce tick par l'arme d'un autre joueur (Lame, Rayon, autre mod Knox)
+    local z3 = Zombie(2.2); z3.h = 0.0001
+    SENT = {}
+    handlers.OnWeaponHitCharacter(second, z3, ray, 0.9); z3.h = 0; second.k = 9; z3:die()
+    tick()
+    local n3
+    for _, s in ipairs(SENT) do if s.c == "kills" and s.p == second then n3 = s.a.n end end
+    assert(n3 == 9, "santé descendue par une autre arme : le tueur ne reçoit pas son compte")
+    local z4 = Zombie(2.2); z4.h = 0.0001
+    handlers.OnWeaponHitCharacter(second, z4, ray, 0.9); tick()
+    assert(z4.h == 0.0001 and not z4.dead, "santé descendue par une autre arme, tir ignoré : pas la nôtre à rendre")
+end
 SENT = {}
 local kmiss = Zombie(2.2); hit(kmiss, 0.9, false); tick()
 for _, s in ipairs(SENT) do assert(s.c ~= "kills", "tir ignoré : rien envoyé") end
@@ -446,6 +489,22 @@ function me:setZombieKills(v) self.k = v end
 assert(RetroRayGun.receiveKills(me, { n = 6 }) and me.k == 6, "le joueur reprend le compte du serveur")
 assert(not RetroRayGun.receiveKills(me, { n = 4 }) and me.k == 6, "jamais en baisse")
 assert(not RetroRayGun.receiveKills(nil, { n = 9 }) and not RetroRayGun.receiveKills(me, { n = "x" }), "entrée invalide ignorée")
+-- 0.5.7 : écran partagé en multijoueur : une connexion, deux joueurs. Le compte va au tueur, pas au premier.
+do
+    local function localPlayer(id) return { k = 3, getOnlineID = function() return id end,
+        getZombieKills = function(self) return self.k end, setZombieKills = function(self, v) self.k = v end } end
+    local p1, p2 = localPlayer(20), localPlayer(21)
+    local realGet, realNum = getSpecificPlayer, getNumActivePlayers
+    getSpecificPlayer = function(i) return ({ [0] = p1, [1] = p2 })[i] end
+    getNumActivePlayers = function() return 2 end
+    dofile((EFFECT:gsub("shared/RetroRayGun/RRG_Effect.lua$", "client/RetroRayGun/RRG_KillsClient.lua")))
+    handlers.OnServerCommand("RetroRayGun", "kills", { n = 12, onlineID = 21 })
+    assert(p2.k == 12 and p1.k == 3, "le deuxième joueur a tué : son compte, pas celui du premier")
+    handlers.OnServerCommand("RetroRayGun", "kills", { n = 7 })
+    assert(p1.k == 7 and p2.k == 12, "un serveur plus ancien (sans identifiant) : le premier joueur, comme avant")
+    handlers.OnServerCommand("RetroRayGun", "kills", nil)
+    getSpecificPlayer, getNumActivePlayers = realGet, realNum
+end
 SandboxVars.RetroRayGun.OneHitKill = nil; SandboxVars.RetroRayGun.DisintegrateChance = nil
 ok("serveur : nombre de zombies tués envoyé au tueur après un tir mortel (rien si le tir est ignoré, rien en solo) ; "
     .. "joueur : compte repris, jamais en baisse")

@@ -1,8 +1,9 @@
 {
     "Tooltip_RRG_RayGun": "Built from the plans in a 1954 pulp magazine.<br>A shot that lands kills a zombie (sandbox option).<br>Zombies killed by the ray turn into skeletons; some disintegrate.<br>Ammo: energy cells. Never jams. Quieter than a firearm.",
+    "Tooltip_RRG_AssembleRayGun": "Takes an unloaded handgun: no rounds, no magazine, no attachments.",
     "Tooltip_RRG_EnergyCell": "Ammunition for the ray gun.",
     "Tooltip_RRG_EnergyCellBox": "Contains 16 energy cells.",
-    "Tooltip_RRG_RayGunMagazine": "A 1954 pulp magazine. Its centre pages, signed \"Doctor Tuesday\", explain how to build a ray gun from a handgun. In 1954, nobody got it to work.",
-    "Tooltip_RRG_RayPistol1954Unfinished": "A child's ray pistol, built in 1954 on a tin toy, following a kids' TV show, and never finished. Two empty cups on top. On a strip of tape, in pencil: \"2 amps\".",
-    "Tooltip_RRG_RayPistol1954": "It was missing two amps. It waited thirty-nine years.<br>The ray gun's ray in a tin toy: 4 cells per load, shorter range, wears out twice as fast.<br>A shot that lands kills a zombie (sandbox option). Zombies killed by the ray turn into skeletons; some disintegrate.<br>Ammo: energy cells. Repair it with an Amplifier."
+    "Tooltip_RRG_RayGunMagazine": "A 1954 pulp magazine. Its centre pages, signed \"Doctor Tuesday\",<br>explain how to build a ray gun from a handgun. In 1954, nobody got it to work.",
+    "Tooltip_RRG_RayPistol1954Unfinished": "A child's ray pistol, built in 1954 on a tin toy, following a kids' TV show,<br>and never finished. Two empty cups on top. On a strip of tape, in pencil: \"2 amps\".",
+    "Tooltip_RRG_RayPistol1954": "It was missing two amps. It waited thirty-nine years.<br>The ray gun's ray in a tin toy: 4 cells per load, shorter range, wears out twice as fast.<br>A shot that lands kills a zombie (sandbox option).<br>Zombies killed by the ray turn into skeletons; some disintegrate.<br>Ammo: energy cells. Repair it with an Amplifier."
 }

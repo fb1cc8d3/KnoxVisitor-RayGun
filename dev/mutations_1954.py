@@ -15,6 +15,8 @@ MEDIA = os.path.join(ROOT, "mod", "Contents", "mods", "RetroRayGun", "42", "medi
 EFFECT = "lua/shared/RetroRayGun/RRG_Effect.lua"
 FX = "lua/client/RetroRayGun/RRG_ClientFX.lua"
 LOOT = "lua/server/RetroRayGun/RRG_Loot.lua"
+STRAP = "lua/server/RetroRayGun/RRG_AmmoStrap.lua"
+TEST = "lua/shared/RetroRayGun/RRG_Recipes.lua"
 ITEMS = "scripts/RetroRayGun/RRG_Items.txt"
 REC = "scripts/RetroRayGun/RRG_Recipes.txt"
 FIX = "scripts/RetroRayGun/RRG_Fixing.txt"
@@ -37,6 +39,16 @@ MUTATIONS = [
     ("multijoueur : un joueur efface l'effet que la mort du serveur doit garder", EFFECT,
      "            if isClient() then\n", "            if false then\n", 0),
     ("Kahlua : math.random au lieu de ZombRand", EFFECT, "return ZombRand(100)", "return math.random(100) - 1", 0),
+    ("cellule : étiquette base:ammo revenue (poudre à canon)", ITEMS,
+     "        WorldStaticModel = RetroRayGun.EnergyCell,\n", "        WorldStaticModel = RetroRayGun.EnergyCell,\n        Tags = base:ammo,\n", 0),
+    ("assemblage : n'importe quel pistolet", REC, "        OnTest = RetroRayGun.emptyGun,\n", "", 0),
+    ("assemblage : balles perdues", TEST, "item:getCurrentAmmoCount() == 0 and ", "", 0),
+    ("assemblage : balle de la chambre perdue", TEST, "not item:isRoundChambered() and ", "", 0),
+    ("assemblage : chargeur perdu", TEST, " and not item:isContainsClip()", "", 0),
+    ("assemblage : accessoires perdus", TEST, "\n        and item:getAllWeaponParts():isEmpty()", "", 0),
+    ("assemblage : tournevis refusé", TEST, " or not item:isRanged()", "", 0),
+    ("cartouchière : cellules refusées", STRAP, 'item:getFullType() == "RetroRayGun.EnergyCell" or ', "", 0),
+    ("cartouchière : les balles du jeu refusées", STRAP, " or gameAccepts(container, item)", "", 0),
     # 0.5.2 : les autres joueurs (essai local du 05/12/2026)
     ("multijoueur : chez les autres joueurs, plus de squelette", EFFECT,
      "    elseif killedByRemoteRay(zombie) then", "    elseif false then", 0),
@@ -66,6 +78,12 @@ MUTATIONS = [
     ("éclair : seulement pour le pistolet à rayons", FX,
      "    if not RRG.isRayWeapon(weapon) then return end",
      "    if not weapon or weapon:getFullType() ~= RRG.WEAPON then return end", 0),
+    ("option désactivée : chaque joueur désintègre de son côté", EFFECT,
+     "    if lucky and not isClient() then ", "    if lucky then ", 0),
+    ("option désactivée : personne ne désintègre en multijoueur", EFFECT,
+     "    if lucky and not isClient() then ", "    if lucky and not isClient() and not isServer() then ", 0),
+    ("éclair : un autre joueur qui pousse en visant", FX,
+     "    if character:isDoShove() then return end", "", 0),
     ("éclair : le son de la mort joué aussi sur le serveur", FX, "    if isServer() then return end\n", "", 0),
     ("crépitement : relayé aux autres joueurs, entendu deux fois à deux (0.5.0)", FX,
      '    local e = getWorld():getFreeEmitter(zombie:getX(), zombie:getY(), zombie:getZ())\n'
@@ -92,6 +110,7 @@ MUTATIONS = [
      "DisplayCategory = Memento,", "DisplayCategory = Junk,", 0),
     ("objet : l'inachevé sans le tag base:ismemento", ITEMS,
      "Tags = base:ismemento;base:hasmetal,", "Tags = base:hasmetal,", 0),
+    ("recette : assemblage hors du module Base", REC, "module Base\n", "module RetroRayGun\n", 0),
     ("recette : 1 amplificateur au lieu de 2", REC,
      "item 2 [Base.Amplifier] flags[NoBrokenItems],\n            item 1 [Base.ElectricWire],",
      "item 1 [Base.Amplifier] flags[NoBrokenItems],\n            item 1 [Base.ElectricWire],", 0),
