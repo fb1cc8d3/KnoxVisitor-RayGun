@@ -142,6 +142,28 @@ tick()
 assert(b:getHealth() == before, "rien au tick d'après")
 ok("tir ignoré : santé rendue (2,87), zombie vivant, pas de squelette")
 
+-- B2. Gilet pare-balles et « Défense maximum des armures de zombies » à 100 : dégâts à 0, le jeu ne tue jamais ; le mod tue.
+do
+    local z = Zombie(1.5); hit(z, 0, true); tick()
+    assert(not z.dead and z:getHealth() == 1.5, "réglage d'origine (85) : un coup sans dégâts ne tue pas")
+    SandboxVars.ZombieLore = { ZombiesMaxDefense = 100 }
+    local k = player.k
+    z = Zombie(1.5); hit(z, 0, true); tick()
+    assert(z.dead and z.killed == 1 and z.skel == true and player.k == k + 1, "armure à 100 : tué, en squelette, compté une fois")
+    z = Zombie(1.5); hit(z, 1.2, false); tick()
+    assert(not z.dead and z:getHealth() == 1.5, "armure à 100 : un tir raté (dégâts ignorés, pas à 0) ne tue pas")
+    player.doShove = true
+    z = Zombie(1.5); hit(z, 0, false); tick()
+    player.doShove = nil
+    assert(not z.dead and z:getHealth() == 1.5, "armure à 100 : pousser ne tue pas")
+    CLIENT = true
+    z = Zombie(1.5); z.remote = true; hit(z, 0, true); tick()
+    CLIENT = false
+    assert(not z.dead and z.killed == nil and z:getHealth() == 1.5, "chez un joueur en multijoueur : le serveur décide")
+    SandboxVars.ZombieLore = nil
+end
+ok("armure qui arrête tout (option du jeu à 100) : tué par le mod ; tir raté, poussée, réglage d'origine : non")
+
 -- C. Deux tirs avant le tick : le premier ignoré, le second porte.
 local c = Zombie(3.0)
 hit(c, 1.0, false); hit(c, 1.0, true, "limb")

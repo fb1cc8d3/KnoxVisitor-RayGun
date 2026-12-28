@@ -164,12 +164,29 @@ function RRG.receiveKills(player, args)
     return true
 end
 
+-- 0.5.8 : « Défense maximum des armures de zombies » (option du jeu, 85 d'origine) à 100 : un gilet pare-balles arrête tout
+-- (dégâts à 0), la santé descendue à presque rien ne passait jamais à zéro, et le mod la rendait : le zombie ne mourait pas,
+-- même en vingt coups. Un coup que le jeu ignore pour une autre raison garde ses dégâts : on ne tue pas à sa place.
+function RRG.armorStops(attacker, damage)
+    if (tonumber(damage) or 1) > 0 then return false end
+    if instanceof(attacker, "IsoPlayer") and attacker:isDoShove() then return false end   -- poussée : jamais de dégâts
+    local lore = SandboxVars and SandboxVars.ZombieLore
+    return lore ~= nil and (tonumber(lore.ZombiesMaxDefense) or 85) >= 100
+end
+
+-- Là où le jeu décide (solo, serveur) : le jeu transmet ensuite la mort aux joueurs.
+function RRG.killArmored(zombie, hit)
+    if instanceof(hit.attacker, "IsoPlayer") then hit.attacker:setZombieKills(hit.attacker:getZombieKills() + 1) end
+    zombie:Kill(hit.weapon, hit.attacker)
+    RRG.sendKills(hit.attacker)
+end
+
 -- Zombies dont la santé a été descendue : zombie → santé d'avant le tir. Pas de next() en Kahlua :
 -- on tient le compte nous-mêmes.
 local doomed = {}
 local doomedCount = 0
 
-local function doom(zombie, attacker)
+local function doom(zombie, attacker, weapon, damage)
     local health, d = zombie:getHealth(), doomed[zombie]
     -- Deux tirs avant le tick : on garde la santé d'avant le premier et tous les attaquants. Le jeu peut ignorer le
     -- premier et tuer avec le second (0.5.7).
@@ -181,6 +198,7 @@ local function doom(zombie, attacker)
         doomed[zombie] = d
     end
     if attacker ~= nil then d.attackers[attacker] = true end
+    if RRG.armorStops(attacker, damage) then d.armored = { attacker = attacker, weapon = weapon } end
     if health <= RRG.KILL_HEALTH then return end
     zombie:setHealth(RRG.KILL_HEALTH)
 end
@@ -246,7 +264,7 @@ local function onWeaponHitCharacter(attacker, target, weapon, damage)
         -- Chaque tir du rayon refait le tirage (le même de tous les côtés en multijoueur).
         md.RRG_disintegrated = lucky or nil
         local before = target:getHealth()
-        doom(target, attacker)
+        doom(target, attacker, weapon, damage)
         debugLog(string.format("one-hit kill: health %.2f -> %.4f, disintegrated=%s",
             before, target:getHealth(), tostring(lucky)))
         return
@@ -266,7 +284,7 @@ local function restoreIgnored()
     if doomedCount == 0 then return end
     local list = {}
     for zombie, d in pairs(doomed) do
-        table.insert(list, { zombie = zombie, health = d.health, attackers = d.attackers })
+        table.insert(list, { zombie = zombie, health = d.health, attackers = d.attackers, armored = d.armored })
     end
     doomed = {}
     doomedCount = 0
@@ -274,6 +292,9 @@ local function restoreIgnored()
         local zombie = e.zombie
         if zombie:isDead() then
             for attacker in pairs(e.attackers) do RRG.sendKills(attacker) end   -- 0.5.4 : le tueur voit ce zombie dans ses tués
+        elseif e.armored and not isClient() and healthUnchanged(zombie) then
+            debugLog("one-hit kill: all the damage stopped by armor, killed by the mod")
+            RRG.killArmored(zombie, e.armored)
         elseif e.health ~= nil and healthUnchanged(zombie) then
             zombie:setHealth(e.health)
             -- Là où le jeu décide de la mort (solo, serveur), le tir raté n'a rien désintégré.
@@ -345,7 +366,7 @@ local function onZombieDead(zombie)
     local disintegrated, rayKill = nil, false
     if md and md.RRG_rayHit then
         local at = md.RRG_rayHitAt
-        -- 0.5.5 : une marque sans heure (partie d'avant) ou trop vieille ne compte plus : le zombie meurt d'autre chose
+        -- 0.5.5 : une marque trop vieille ne compte plus, le zombie meurt d'autre chose ; sans heure (partie d'avant), elle compte
         rayKill = at == nil or getTimestampMs() - at <= RRG.RAY_HIT_MS
         if rayKill then disintegrated = md.RRG_disintegrated == true end
         md.RRG_rayHit, md.RRG_disintegrated, md.RRG_rayHitAt = nil, nil, nil

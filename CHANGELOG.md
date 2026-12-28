@@ -4,6 +4,28 @@ Chaque version correspond à une itération : modifications, puis test en jeu. L
 
 Légende des tests : ✅ vérifié en jeu · ❌ problème trouvé · ⏳ pas encore testé
 
+## 0.5.8 — 28/12/2026 (zombies en gilet pare-balles)
+
+### Ce qui change pour les joueurs
+
+- **Zombies en gilet pare-balles, option du jeu *Défense maximum des armures de zombies* à 100** (85 d'origine) :
+  le pistolet à rayons ne les tuait jamais au torse, même en vingt tirs. Un tir tue maintenant aussi ceux-là. Au réglage d'origine,
+  rien ne change.
+
+### Technique
+
+- `RRG_Effect.lua` (`RRG.armorStops`, `RRG.killArmored`) : à 100, les dégâts du jeu valent 0, la santé descendue à presque rien ne passe
+  pas à zéro, et le mod la rendait. Là où le jeu décide (solo, serveur), le mod tue. Un tir raté (« Chances d'infliger des dégâts »)
+  garde ses dégâts, que le jeu ignore : il ne tue toujours pas.
+- `dev/test_effect.lua` : 21 cas. Essayé avec les vraies classes du jeu 42.23.0, sans fenêtre : gilet de l'armée, tir au torse.
+
+### Tests en jeu
+
+- ✅ Solo, serveur dédié et partie hébergée, 28/12/2026 (jeu 42.23.0, banc de pz-modkit, filmé), zombie en gilet pare-balles : à
+  100, un tir sans aucun dégât (donné au moteur du jeu par le banc) tue, et compte pour le joueur ; un tir que le jeu ignore ne tue
+  pas ; à 85, un tir sans dégât ne tue pas non plus. Aucune erreur Lua du mod.
+- ⏳ Un vrai tir visé sur un zombie en gilet, armure à 100.
+
 ## 0.5.7 — 28/12/2026 (cellules à l'abri de la recette de poudre, zombies tués au bon joueur)
 
 Trouvé en relisant la série par situations de jeu.
