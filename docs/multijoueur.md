@@ -54,7 +54,7 @@ Depuis la 0.5.1, à deux joueurs proches, chacun entend **une seule fois** le cr
 
 ## Pour l'administrateur du serveur
 
-- `Mods=RetroRayGun` dans `Zomboid/Server/<nom du serveur>.ini` (et `WorkshopItems=` une fois le mod publié) ;
+- `Mods=RetroRayGun` dans `Zomboid/Server/<nom du serveur>.ini` et `WorkshopItems=3851402377` ;
 - les options de partie sont dans `Zomboid/Server/<nom du serveur>_SandboxVars.lua`, table `RetroRayGun`
   (`OneHitKill = true`, `DisintegrateChance = 10`, `DamageMultiplier = 1.0`, `LootMultiplier = 1.0`), ou dans les
   options de partie à la création du serveur ;

@@ -97,15 +97,15 @@ Pour le mode debug ou un administrateur : Teleport, `/teleportto x,y,z` (x, y, �
 | Réserves militaires | autres camps de Louisville et de Valley Station | 13436,4076,0 · 13618,4098,2 · 14542,4013,0 · 15588,3911,0 · 15628,3920,0 · 15650,3944,2 · 12720,3969,0 |
 | Réserves militaires | Brandenburg | 1504,5524,0 · 1515,5532,0 · 1516,5622,2 |
 | Réserves militaires | Echo Creek | 2618,10928,0 |
-| Réserves militaires | complexe souterrain | 5529,12486,−13 · 5563,12448,−16 |
+| Réserves militaires | complexe souterrain | 5529,12486,-13 · 5563,12448,-16 |
 | Bureau du prêteur sur gages | Louisville | 12482,1384,0 |
-| Salles des scellés | plusieurs villes | 11815,6812,1 · 6088,5258,−1 · 12464,1602,3 · 10633,10398,−1 · 10631,10418,0 |
+| Salles des scellés | plusieurs villes | 11815,6812,1 · 6088,5258,-1 · 12464,1602,3 · 10633,10398,-1 · 10631,10418,0 |
 | Magasins de BD | Muldraugh, West Point, Louisville, Irvington | 10757,10358,0 · 11786,6879,0 · 12723,1538,7 · 1764,14786,0 |
 | Usine de radios | Louisville | 12552,3700,0 |
 | Salles d'expédition de radios | West Point, aéroport de Louisville | 12021,7134,0 · 15595,2786,0 |
 | Magasins d'électronique | Louisville, Riverside, Brandenburg, Ekron, Fallas Lake, Muldraugh, West Point | 13414,1478,0 · 6191,5359,0 · 2015,6392,0 · 442,9794,0 · 7293,8347,0 · 10617,9604,0 · 11862,6818,0 |
 | Laboratoires | Louisville | 12401,3700,0 (hôpital) · 12380,2290,1 (université) · 13593,1706,3 · 12421,1755,0 · 12545,1637,0 |
-| Laboratoires | ailleurs | 5547,12473,0 et 5569,12433,−17 (complexe secret) · 7148,8221,1 (Fallas Lake) · 6489,5452,2 (Riverside) · 8362,11614,0 (Rosewood) · 11801,6804,−1 (West Point) · 15397,3142,0 (aéroport) · 3802,14694,0 (Irvington) |
+| Laboratoires | ailleurs | 5547,12473,0 et 5569,12433,-17 (complexe secret) · 7148,8221,1 (Fallas Lake) · 6489,5452,2 (Riverside) · 8362,11614,0 (Rosewood) · 11801,6804,-1 (West Point) · 15397,3142,0 (aéroport) · 3802,14694,0 (Irvington) |
 | Librairies | Louisville | 12738,1532,7 · 12814,1312,0 · 12536,1258,0 · 12374,1511,0 · 12562,1932,0 · 13184,1253,0 · 13349,1289,0 · 13526,1398,0 · 13241,1659,0 · 13221,2976,0 · 13382,3050,0 |
 | Librairies | autres villes | 8083,11512,0 · 8127,11592,0 (Rosewood) · 2123,5782,0 (Brandenburg) · 7256,8436,0 (Fallas Lake) · 10609,10370,0 (Muldraugh) · 6430,5264,0 (Riverside) · 13606,5671,0 (Valley Station) · 11897,6881,0 (West Point) · 13926,5872,0 (hors ville) |
 

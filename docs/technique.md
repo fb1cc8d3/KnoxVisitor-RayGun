@@ -325,7 +325,9 @@ Le jeu affiche le mod dans sa langue ; une phrase qui manque reste en anglais. V
 ## Compatibilité avec le jeu et les anciennes versions
 
 - **Ce que le mod change dans le jeu de base** : aucun fichier du jeu n'est remplacé. Le mod ajoute des lignes aux
-  listes de butin et écoute des événements ; il ne remplace aucune fonction du jeu. Ses fichiers de traduction portent
+  listes de butin et écoute des événements. Il enveloppe une seule fonction du jeu, `AcceptItemFunction.AmmoStrap_Bullets`
+  (`RRG_AmmoStrap.lua` : la cartouchière accepte les cellules), et `RRG_Volume.lua` appelle
+  `SystemDisabler.setEnableAdvancedSoundOptions`. Ses fichiers de traduction portent
   les mêmes noms que ceux du jeu, mais le jeu les fusionne : le journal les signale comme « overrides » sans
   conséquence (vérifié : `Translator.loadFiles` → `tryFillMapFromMods`, 42.22.2).
 - **Noms préfixés** : `RetroRayGun.`, `RRG_`, `retroraygun:`.

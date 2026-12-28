@@ -4,6 +4,33 @@ Chaque version correspond à une itération : modifications, puis test en jeu. L
 
 Légende des tests : ✅ vérifié en jeu · ❌ problème trouvé · ⏳ pas encore testé
 
+## 0.5.9 — 28/12/2026 (les sons)
+
+### Ce qui change pour les joueurs
+- **Les sons du mod suivent enfin le réglage *Volume des sons* du jeu.** Ils l'ignoraient : à 2 sur 10, ils arrivaient à
+  pleine force, et même à 0 on les entendait. C'est un défaut du jeu, qui touche les sons de tous les mods. Ils se taisent
+  maintenant à 0, et baissent avec le reste. À 8 sur 10, ils sont donc un peu moins forts qu'avant.
+- **Des petits bruits s'entendaient très loin à pleine force : cellules, trappe, visée, clic à vide, refroidissement.**
+  Ils portent maintenant à leur distance prévue.
+- **Les deux pistolets ne faisaient aucun bruit quand on les rangeait à l'étui**, ni quand on les en décrochait. Ils prennent les
+  bruits des pistolets du jeu.
+- **En chinois, plusieurs phrases disaient le contraire** : la police chinoise du jeu n'a pas le caractère « 没 » (« pas ») et ne
+  dessine rien à sa place. L'assemblage semblait demander un pistolet chargé, au lieu d'un pistolet vide. Ces textes emploient maintenant des mots qu'elle sait écrire.
+
+### Technique
+- Portée : le jeu affaiblit un son à partir de `distanceMin`, 10 cases d'origine. Un son réglé à 10 cases ou moins (`distanceMax`)
+  n'était donc jamais affaibli. `distanceMin = 1` ajouté à 12 fichiers (10 sons).
+- Volume : `lua/client/RetroRayGun/RRG_Volume.lua`. Le jeu joue un fichier `.wav` dans un groupe à part
+  (`FMODManager.channelGroupInGameNonBankSounds`), dont il ne règle jamais le volume. On recopie le réglage dans le volume par son
+  du jeu (`GameSound:setUserVolume`), qui ne compte que si `SystemDisabler.setEnableAdvancedSoundOptions(true)`. Le jeu
+  remet cette option à faux en quittant la partie : son bouton *Advanced* ne doit pas apparaître dans les options (lu dans le code).
+- Nouvel essai hors jeu `dev/test_volume.lua` : 12 sons, 5 mutations sur 5.
+- `AttachSound` et `DetachSound` ajoutés aux deux armes : la barre rapide ne joue rien si l'objet n'en nomme pas.
+- `dev/test_1954.lua` : portée de tous les sons, bruits de l'étui.
+
+### Tests en jeu
+- 42.23.0, solo, serveur dédié à deux et partie hébergée, sans erreur Lua du mod : [docs/essais.md](docs/essais.md).
+
 ## 0.5.8 — 28/12/2026 (zombies en gilet pare-balles)
 
 ### Ce qui change pour les joueurs

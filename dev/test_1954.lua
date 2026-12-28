@@ -643,6 +643,17 @@ ok("éclair vert au tir du pistolet de 1954 (pas pour une autre arme), éteint e
 -- arme meurt chez lui par la mort envoyée par le serveur (DeadCharacterPacket -> Kill -> OnZombieDead), il joue son
 -- crépitement une fois, à la place du zombie, et n'envoie rien aux autres.
 assert(sound_exists("RRG_Disintegrate"), "le son RRG_Disintegrate existe (RRG_Sounds.txt)")
+-- 0.5.9 : le jeu affaiblit un son à partir de distanceMin (10 par défaut) : réglé à 10 cases ou moins sans lui, il
+-- arrivait à pleine puissance à n'importe quelle distance
+do
+    local clips = 0
+    for clip in SOUNDS:gmatch("clip%s*(%b{})") do
+        local function v(k) return tonumber(clip:match(k .. "%s*=%s*([%d%.]+)")) end
+        clips = clips + 1
+        assert(v("distanceMax") > (v("distanceMin") or 10), "portée : distanceMin manque à " .. tostring(clip:match("file%s*=%s*([^,]+)")))
+    end
+    assert(clips >= 12, "sons du mod lus : " .. clips)
+end
 CLIENT = true
 for _, w in ipairs({ W1954, WRAY }) do
     played = {}
@@ -818,5 +829,18 @@ for _, path in ipairs(files) do
     for _, s2 in ipairs(strs) do assert(not s2:find("[\128-\255]"), path .. " : accent dans une chaîne Lua : " .. s2) end
 end
 ok(#files .. " fichiers Lua : luac -p, ni goto, ni math.random, ni os.clock, ni next(), chaînes en ASCII")
+
+-- 0.5.9 : un bruit quand on range l'arme à l'étui et quand on l'en décroche (ISAttachItemHotbar et ISDetachItemHotbar ne
+-- jouent rien si l'objet n'en nomme pas ; toutes les armes du jeu en ont un, plus de 300)
+do
+    local text, seen = read(MEDIA .. "/scripts/RetroRayGun/RRG_Items.txt"), 0
+    for _, name in ipairs({ "RayGun", "RayPistol1954" }) do
+        local it = assert(block(text, "item " .. name .. "\n"))
+        assert(param(it, "AttachmentType") and (param(it, "AttachSound") or ""):find("Attach$") and (param(it, "DetachSound") or ""):find("Detach$"),
+            name .. " : muet à l'étui")
+        seen = seen + 1
+    end
+    ok(seen .. " armes : un bruit à l'étui, dans les deux sens")
+end
 
 print("test_1954 : " .. n .. " cas OK")

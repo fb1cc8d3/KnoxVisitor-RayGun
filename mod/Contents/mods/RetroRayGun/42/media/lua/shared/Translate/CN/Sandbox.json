@@ -5,7 +5,7 @@
     "Sandbox_RetroRayGun_DisintegrateChance": "分解几率 (%%)",
     "Sandbox_RetroRayGun_DisintegrateChance_tooltip": "开启\"一发击杀僵尸\"时: 被射线击杀的僵尸带着分解效果倒下的几率 (闪光和噼啪声更长). 未开启时: 射线枪击伤僵尸时将其当场击杀的几率; 被游戏忽略伤害的射击 (\"枪械使用伤害几率\"选项) 永远不会分解. 被射线击杀的僵尸总会变成骷髅.",
     "Sandbox_RetroRayGun_DamageMultiplier": "射线枪伤害倍率",
-    "Sandbox_RetroRayGun_DamageMultiplier_tooltip": "射线枪和1954年射线手枪的伤害倍率. 1 = 正常. 已有的枪在拿到手中时更新. 开启\"一发击杀僵尸\"时, 对僵尸没有任何影响.",
+    "Sandbox_RetroRayGun_DamageMultiplier_tooltip": "射线枪和1954年射线手枪的伤害倍率. 1 = 正常. 已有的枪在拿到手中时更新. 开启\"一发击杀僵尸\"时, 对僵尸不起任何作用.",
     "Sandbox_RetroRayGun_LootMultiplier": "射线枪物资倍率",
     "Sandbox_RetroRayGun_LootMultiplier_tooltip": "按此倍率调整射线枪、未完成的1954年射线手枪、能量电池、盒装能量电池和射线枪杂志的出现频率. 不影响射线枪旁边一同出现的电池或电池盒. 0 = 从不, 1 = 正常."
 }
