@@ -50,6 +50,7 @@ function player:setZombieKills(v) self.k = v end
 -- Coup de crosse ou coup de pied en cours (IsoLivingCharacter.isDoShove) ; viser (isAiming : seulement
 -- pour la mutation qui s'y fierait). Un tir : ni l'un ni l'autre posé, isDoShove() faux.
 function player:isDoShove() return self.doShove == true end
+function player:isLocalPlayer() return true end
 function player:isAiming() return self.aiming ~= false end
 
 local function Zombie(health)
@@ -64,7 +65,15 @@ local function Zombie(health)
     function z:isRemoteZombie() return true end -- comme dans le jeu en solo
     function z:isLocal() return not self.remote end
     -- Kill appelé par le MOD (désintégration de l'option désactivée) ou par la mort envoyée par le serveur.
-    function z:Kill() self.killed = (self.killed or 0) + 1; self:die() end
+    -- sur un serveur, un zombie conduit par le jeu d'un joueur et tué sans lui être retiré revit en 0,1 s (vu en jeu, 42.23.0)
+    z.owner, z.ownerPlayer = "connexion", "joueur"
+    function z:setOwner(o) self.owner = o end
+    function z:setOwnerPlayer(o) self.ownerPlayer = o end
+    function z:Kill()
+        self.killed = (self.killed or 0) + 1
+        if SERVER and (self.owner ~= nil or self.ownerPlayer ~= nil) then self.revived = true; return end
+        self:die()
+    end
     function z:die() self.h = 0; self.dead = true; handlers.OnZombieDead(self) end
     function z:releaseBallisticsTarget() end
     function z:setSkeleton(v) self.skel = v end
@@ -150,6 +159,10 @@ do
     local k = player.k
     z = Zombie(1.5); hit(z, 0, true); tick()
     assert(z.dead and z.killed == 1 and z.skel == true and player.k == k + 1, "armure à 100 : tué, en squelette, compté une fois")
+    SERVER = true   -- 0.5.10 : retiré à son conducteur avant d'être tué, sinon il revit
+    z = Zombie(1.5); hit(z, 0, true); tick()
+    assert(z.dead and not z.revived and z.skel == true, "armure à 100, sur un serveur : la mort tient")
+    SERVER = false
     z = Zombie(1.5); hit(z, 1.2, false); tick()
     assert(not z.dead and z:getHealth() == 1.5, "armure à 100 : un tir raté (dégâts ignorés, pas à 0) ne tue pas")
     player.doShove = true
@@ -351,6 +364,25 @@ assert(not j4.skel, "le joueur de ce jeu sans marque du rayon : pas de squelette
 local j5 = Zombie(3.0); j5.remote = true
 deathPacket(j5, nil)
 assert(not j5.skel, "tueur inconnu (joueur invisible) : cadavre normal")
+-- 0.5.10 : à deux sur le même zombie, chez celui qui tire au rayon ; la hache de l'autre arrive en coup relayé
+do
+    local me, bob = remotePlayer(ray, true), remotePlayer(axe)
+    me.isDoShove, bob.isDoShove = function() return false end, function() return false end
+    local function strike(z, who, weapon) handlers.OnWeaponHitCharacter(who, z, weapon, 0.9) end
+    local a = Zombie(3.0); a.remote = true
+    strike(a, me, ray); strike(a, bob, axe); deathPacket(a, me)
+    assert(a.skel == true, "tué au rayon, un coup de hache relayé avant la mort : squelette, comme chez les autres")
+    local b = Zombie(3.0); b.remote = true
+    strike(b, me, ray); deathPacket(b, bob)
+    assert(not b.skel, "notre tir n'a pas compté, la hache de l'autre tue : pas de squelette, comme chez les autres")
+    local c = Zombie(3.0); c.remote = true
+    bob.getPrimaryHandItem = function() return ray end
+    strike(c, bob, ray); tick()
+    assert(not (c.md and c.md.RRG_rayHit), "le tir relayé d'un autre joueur ne pose pas de marque ici")
+    local d = Zombie(3.0); d.remote = true
+    strike(d, me, ray); strike(d, me, axe); deathPacket(d, me)
+    assert(not d.skel, "notre propre hache après notre tir : pas de squelette")
+end
 CLIENT = false
 SERVER = true
 local j6 = Zombie(3.0); j6.hasMd = false

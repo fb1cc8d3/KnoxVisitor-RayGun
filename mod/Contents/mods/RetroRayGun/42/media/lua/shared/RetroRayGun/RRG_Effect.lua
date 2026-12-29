@@ -174,10 +174,20 @@ function RRG.armorStops(attacker, damage)
     return lore ~= nil and (tonumber(lore.ZombiesMaxDefense) or 85) >= 100
 end
 
+-- 0.5.10 : sur un serveur, le zombie est d'abord retiré au joueur dont le jeu le fait bouger. Sinon ce jeu, qui ne sait rien de cette
+-- mort, renvoie aussitôt l'état d'avant, et le zombie revit pour tous un dixième de seconde plus tard (vu en jeu le 29/12/2026).
+function RRG.killZombie(zombie, weapon, attacker)
+    if isServer() then
+        zombie:setOwner(nil)
+        zombie:setOwnerPlayer(nil)
+    end
+    zombie:Kill(weapon, attacker)
+end
+
 -- Là où le jeu décide (solo, serveur) : le jeu transmet ensuite la mort aux joueurs.
 function RRG.killArmored(zombie, hit)
     if instanceof(hit.attacker, "IsoPlayer") then hit.attacker:setZombieKills(hit.attacker:getZombieKills() + 1) end
-    zombie:Kill(hit.weapon, hit.attacker)
+    RRG.killZombie(zombie, hit.weapon, hit.attacker)
     RRG.sendKills(hit.attacker)
 end
 
@@ -227,6 +237,13 @@ local function isShove(attacker)
     return attacker ~= nil and instanceof(attacker, "IsoPlayer") and attacker:isDoShove() == true
 end
 
+-- 0.5.10 : dans le jeu d'un joueur, le personnage d'un AUTRE joueur ? Son coup, relayé par le serveur, peut arriver entre
+-- notre tir et la mort envoyée par le serveur : il ne pose ni n'efface plus la marque du rayon, et une mort de sa main se
+-- lit à l'arme qu'il tient (killedByRemoteRay). Avant, à deux sur le même zombie, l'un voyait un squelette, l'autre non.
+local function otherPlayer(chr)
+    return isClient() and chr ~= nil and instanceof(chr, "IsoPlayer") and not chr:isLocalPlayer()
+end
+
 -- Appelé AVANT que le jeu applique les dégâts du coup.
 local function onWeaponHitCharacter(attacker, target, weapon, damage)
     if not instanceof(target, "IsoZombie") or target:isDead() then return end
@@ -235,7 +252,7 @@ local function onWeaponHitCharacter(attacker, target, weapon, damage)
     if not isRay or shove then
         -- Touché ensuite par une autre arme, ou par un coup qui n'est pas un tir : ce ne sera pas un
         -- « kill » du rayon.
-        if target:hasModData() then
+        if not otherPlayer(attacker) and target:hasModData() then
             local md = target:getModData()
             if md.RRG_rayHit then md.RRG_rayHit = nil; md.RRG_rayHitAt = nil end
             if md.RRG_disintegrated then md.RRG_disintegrated = nil end
@@ -247,7 +264,7 @@ local function onWeaponHitCharacter(attacker, target, weapon, damage)
         return
     end
 
-    local md = target:getModData()
+    local md = otherPlayer(attacker) and {} or target:getModData()
     md.RRG_rayHit = true
     md.RRG_rayHitAt = getTimestampMs()   -- 0.5.5 : la marque expire (RRG.RAY_HIT_MS)
 
@@ -341,7 +358,7 @@ local function disintegratePending()
                 p.attacker:setZombieKills(p.attacker:getZombieKills() + 1)
             end
             debugLog(string.format("disintegrate: health %.2f before the shot, %.2f after", p.health, now))
-            zombie:Kill(p.weapon, p.attacker)
+            RRG.killZombie(zombie, p.weapon, p.attacker)
             RRG.sendKills(p.attacker)   -- 0.5.4 : sur un serveur, le tueur voit ce zombie dans ses tués
         else
             debugLog(string.format("disintegrate cancelled: the game ignored this shot's damage (health %.2f before, %.2f after)", p.health, now))
@@ -354,9 +371,8 @@ end
 -- setAttackedBy, puis OnZombieDead dans IsoZombie.onKilled) ; l'arme tenue par un autre joueur est
 -- connue de tous (on la voit dans ses mains).
 local function killedByRemoteRay(zombie)
-    if not isClient() then return false end
     local killer = zombie:getAttackedBy()
-    if killer == nil or not instanceof(killer, "IsoPlayer") or killer:isLocalPlayer() then return false end
+    if not otherPlayer(killer) then return false end
     return RRG.isRayWeapon(killer:getPrimaryHandItem())
 end
 
@@ -368,6 +384,7 @@ local function onZombieDead(zombie)
         local at = md.RRG_rayHitAt
         -- 0.5.5 : une marque trop vieille ne compte plus, le zombie meurt d'autre chose ; sans heure (partie d'avant), elle compte
         rayKill = at == nil or getTimestampMs() - at <= RRG.RAY_HIT_MS
+        if otherPlayer(zombie:getAttackedBy()) then rayKill = false end      -- 0.5.10
         if rayKill then disintegrated = md.RRG_disintegrated == true end
         md.RRG_rayHit, md.RRG_disintegrated, md.RRG_rayHitAt = nil, nil, nil
     end

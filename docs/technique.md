@@ -50,8 +50,8 @@ et change le zombie en squelette au moment de sa mort.
   `setSkeleton`, et son changement `BECOME_SKELETON` viderait ses vêtements, ses objets attachés et son conteneur,
   chez les joueurs seulement (vérifié : `IsoDeadBody.loadChange`). Cas rare laissé : un zombie achevé d'un coup de
   pied par un joueur qui tient une arme à rayon sera squelette chez les autres, normal chez lui et au serveur. Même
-  correction, vérifiée en jeu sur le Rayon du Visiteur (Knox Visitor 0.5.2) : ✅ 3 sur 3 ; le pistolet lui-même reste ⏳
-  en jeu.
+  correction, vérifiée en jeu sur le Rayon du Visiteur (Knox Visitor 0.5.2) : ✅ 3 sur 3 ; le pistolet lui-même ✅ le
+  soir du 05/12/2026.
 - **Un tir tue un zombie** (option, depuis la 0.2.8 ; ✅ vu en jeu le 2026-12-04 en 0.5.1, solo : 15 tirs, 9 zombies
   tués, tous en squelette, 6 tirs ignorés par le jeu et santé rendue).
   1. Monter les dégâts ne suffirait pas. Un zombie a jusqu'à 3,8 de santé (vérifié : `IsoZombie.resetForReuse`,
@@ -96,7 +96,7 @@ et change le zombie en squelette au moment de sa mort.
   `setDoShove(true)` dès que l'animation de poussée joue ; sur le serveur, l'état vient du paquet de coup
   (`fields.hit.Player`, bit 2 de `playerFlags`). `isAiming()` ne convient pas : on pousse aussi en visant. Banc :
   `dev/test_effect.lua` (cas 19). En jeu : vérifié seulement sans régression sur le Rayon du Visiteur (les tirs tuent
-  toujours) ; le pistolet lui-même reste ⏳.
+  toujours).
 - **« Chances d'infliger des dégâts ».** Avec cette option du jeu (réglée sur « Zombies uniquement » dans les
   préréglages du jeu), un tir qui rate son jet de précision touche quand même à l'écran mais ne fait aucun dégât. Ce
   tir-là ne tue pas et ne désintègre jamais : le zombie garde toute sa santé. C'est la règle de toutes les armes à
@@ -124,9 +124,10 @@ et change le zombie en squelette au moment de sa mort.
   réseau du zombie (`getOnlineID`, `rollPercent`, 0.5.2). Jusqu'à la 0.5.1, les dégâts du coup entraient aussi dans
   le calcul ; ils ne sont pas les mêmes chez le tireur et au serveur (1,29 contre 3,47 pour un même tir, ❌ essai
   multijoueur local du 05/12/2026 avec le Rayon du Visiteur de Knox Visitor, même calcul). Option désactivée : la
-  désintégration tue vraiment, et seul le côté qui contrôle le zombie la décide : un vrai `ZombRand(100)` à chaque
-  tir. Même correction, vérifiée en jeu sur le Rayon du Visiteur (Knox Visitor 0.5.2) : ✅ même tirage chez le tireur
-  et au serveur (53, 2, 4) ; le pistolet lui-même reste ⏳ en jeu.
+  désintégration tue vraiment, et le serveur seul la décide (0.5.7) : un vrai `ZombRand(100)` à chaque tir. Avant de tuer,
+  il retire le zombie au joueur dont le jeu le fait bouger (`RRG.killZombie`, 0.5.10), sinon il revit : ✅ vu en jeu le
+  29/12/2026. Même correction du tirage, vérifiée en jeu sur le Rayon du Visiteur (Knox Visitor 0.5.2) : ✅ même tirage chez le tireur
+  et au serveur (53, 2, 4).
 - **Éclairs verts.** Une lumière `IsoLightSource` ajoutée avec `getCell():addLamppost()` puis retirée après 140 ms
   (tir), 220 ms (mort) ou 380 ms (désintégration) ; six éclairs au plus en même temps, et un éclair à moins de 3 cases
   d'un éclair allumé le prolonge au lieu d'en ajouter un. Les armes n'ont pas de flamme de tir (pas de
@@ -136,7 +137,7 @@ et change le zombie en squelette au moment de sa mort.
   le tireur voyait l'éclair). Depuis la 0.5.2, `OnWeaponSwing` d'un autre joueur qui vise avec une arme à rayon
   allume le même éclair chez l'observateur ; un joueur qui ne vise pas pousse au lieu de tirer : pas d'éclair. Même
   correction, vérifiée en jeu sur le Rayon du Visiteur (Knox Visitor 0.5.2) : ✅ à chaque tir (9 sur 9) ; le pistolet
-  lui-même reste ⏳ en jeu.
+  lui-même ✅ le soir du 05/12/2026.
 - **Crépitement de la mort** (0.5.1). Joué par chaque joueur qui reçoit la mort du zombie, pour lui seul : un
   émetteur libre du monde posé sur le zombie (`getWorld():getFreeEmitter(x, y, z)`) et
   `playSoundImpl("RRG_Disintegrate", false, nil)`, qui n'envoie rien sur le réseau. Détail et preuves dans

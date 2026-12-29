@@ -4,6 +4,25 @@ Chaque version correspond à une itération : modifications, puis test en jeu. L
 
 Légende des tests : ✅ vérifié en jeu · ❌ problème trouvé · ⏳ pas encore testé
 
+## 0.5.10 — 28/12/2026 (à deux sur le même zombie)
+
+### Ce qui change pour les joueurs
+- **À plusieurs, un zombie tué par deux joueurs en même temps pouvait finir en squelette dans un jeu et en cadavre ordinaire dans
+  l'autre** : l'un au pistolet à rayons, l'autre à la hache. Tout le monde voit maintenant la même chose, selon l'arme qui l'a tué.
+- **Sur un serveur, avec « un tir tue un zombie » décochée, un zombie désintégré se relevait aussitôt**, sans une égratignure. La
+  désintégration le tue vraiment.
+- **Sur un serveur où l'armure des zombies peut tout arrêter** (*Défense maximum des armures de zombies* à 100), **un zombie en gilet
+  pare-balles touché par un rayon se relevait aussi.** Il meurt.
+
+### Technique
+- Dans le jeu d'un joueur, le coup d'un autre joueur, relayé par le serveur, peut arriver entre son propre tir et la mort du zombie.
+  Il posait ou effaçait la marque du rayon. Il ne la touche plus, et une mort de la main d'un autre se lit à l'arme qu'il tient
+  (`otherPlayer`, `killedByRemoteRay`, `RRG_Effect.lua`).
+- Mort donnée par le serveur (`RRG.killZombie`) : le zombie est d'abord retiré au joueur dont le jeu le fait bouger (`setOwner(nil)`,
+  `setOwnerPlayer(nil)`). Sinon ce jeu, qui ne sait rien de cette mort, renvoie l'état d'avant, et le zombie revit pour tous en un
+  dixième de seconde (mesuré en jeu, 42.23.0).
+- `dev/test_effect.lua` : cinq cas de plus, où un zombie mal tué revit comme dans le jeu ; `dev/mutations_1954.py` : 79 mutations.
+
 ## 0.5.9 — 28/12/2026 (les sons)
 
 ### Ce qui change pour les joueurs

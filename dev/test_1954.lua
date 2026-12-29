@@ -411,6 +411,7 @@ function player:getOnlineID() return 20 end
 function player:setZombieKills(v) self.k = v end
 function player:isDoShove() return false end -- des tirs seulement (coup de crosse : dev/test_effect.lua)
 function player:isAiming() return true end
+function player:isLocalPlayer() return true end
 local function Zombie(health)
     local z = { class = "IsoZombie", h = float(health), dead = false, md = {} }
     function z:isDead() return self.dead end
@@ -420,6 +421,9 @@ local function Zombie(health)
     function z:hasModData() return true end
     function z:getOnlineID() return 7 end
     function z:isLocal() return not self.remote end
+    function z:getAttackedBy() return self.attackedBy end
+    function z:setOwner() end
+    function z:setOwnerPlayer() end
     function z:Kill() self.killed = (self.killed or 0) + 1; self:die() end
     function z:die() self.h = 0; self.dead = true; fire("OnZombieDead", self) end
     function z:releaseBallisticsTarget() end
