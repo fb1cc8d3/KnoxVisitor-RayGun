@@ -66,7 +66,7 @@ zombies créés, pistolet d'origine (charges, recharge, pas d'usure, un par joue
 marque sur la carte), options. En jeu : tout (le joueur testera).
 
 ## 0.4.0 : la soucoupe en 3D et le crash en direct
-- **Soucoupe 3D** sous la bâche (générée en Python comme les dragons de Dragon Bloodline ; dessin : véhicule épave ou
+- **Soucoupe 3D** sous la bâche (générée en Python comme les modèles d'un autre mod du même auteur ; dessin : véhicule épave ou
   objet 3D posé, à choisir après un test de rendu en jeu, rapport 02 § 3) ; **page de variantes** avant intégration.
 - **Crash en direct** (option) : une nuit, éclair et tonnerre pour tous (`triggerThunderEvent`), grand bruit qui attire
   les zombies (`addSound`), fumée (`StartSmoke`), lueur verte locale, coque brûlante quelques heures.

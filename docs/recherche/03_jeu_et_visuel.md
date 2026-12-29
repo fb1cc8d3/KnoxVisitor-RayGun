@@ -50,9 +50,9 @@ chute.
 
 | Indice | Quand, où | Ce qu'il apprend au joueur | Ce qui existe déjà dans le jeu |
 |---|---|---|---|
-| Conseil de l'écran de chargement | toujours | une rumeur : « Les journaux de juillet parlaient d'une météorite tombée dans les bois. L'armée a fermé la route. » | les conseils de Dragon Bloodline |
+| Conseil de l'écran de chargement | toujours | une rumeur : « Les journaux de juillet parlaient d'une météorite tombée dans les bois. L'armée a fermé la route. » | les conseils d'un autre mod du même auteur |
 | Flash d'info des premiers jours | radio et télé, jours 1 à 3 | la chute, l'armée qui boucle un secteur boisé, un nom de lieu-dit | les chaînes d'info du jeu (WBLN News, KnoxTalk Radio) ⏳ B |
-| Coupure de journal | butin : bibliothèques, maisons, bureaux | la ville la plus proche, une photo floue | lecture par « Inspecter », comme les papiers de Dragon Bloodline |
+| Coupure de journal | butin : bibliothèques, maisons, bureaux | la ville la plus proche, une photo floue | lecture par « Inspecter », comme les papiers d'un autre mod du même auteur |
 | Carte de l'armée annotée | butin : camps militaires, archives des commissariats, labos | **un cercle** sur ta carte (≈ 150 cases de rayon), pas la croix exacte | les cartes de cachettes du jeu (`StashDescriptions`) ⏳ B |
 | Balise radio | une fréquence amateur, comme « Unknown Frequency » (107.6) du jeu | un bip qui s'accélère quand on s'approche : c'est le jeu du « chaud ou froid » | radios et talkies-walkies du jeu ⏳ B |
 | Ce qu'on voit sur place | à moins d'un écran | sillon de terre brûlée, arbres couchés, squelettes, lueur verte, projecteurs | tuiles du jeu |
@@ -268,8 +268,8 @@ combat.
 ### 7.1 Règles de style
 
 - **Les tons du jeu.** Le jeu éclaire un objet 3D posé avec 0,4 fois la lumière de sa case, plus 0,375 fois
-  cette lumière venue d'en haut, sans reflet (vérifié pour les dragons, README de Dragon Bloodline). Un chrome
-  brillant y devient gris plat. Il faut donc peindre les reflets dans la texture, comme la robe des dragons :
+  cette lumière venue d'en haut, sans reflet (vérifié pour les modèles d'un autre mod du même auteur). Un chrome
+  brillant y devient gris plat. Il faut donc peindre les reflets dans la texture, comme pour ces modèles :
   alu terne, suie vers le sol, poussière, rivets oxydés.
 - **La nuit**, la texture devient noire. Les hublots et la fente du dôme doivent être de **vraies lumières du
   jeu** (`IsoLightSource`, comme l'éclair vert du pistolet), qui éclairent aussi le sol et la bâche en vert.
@@ -298,11 +298,11 @@ d'après-midi). Ce n'est pas un rendu du jeu : des formes simples pour comparer 
 
 | Élément | Comment | Pourquoi |
 |---|---|---|
-| Soucoupe (coque, dôme, hublots), bâche | **modèle 3D du mod** généré en Python (comme le pistolet et les dragons), dessiné par `Render3DItem` comme les dragons, ou posé comme un gros objet ⏳ B | aucune tuile du jeu ne s'en approche |
+| Soucoupe (coque, dôme, hublots), bâche | **modèle 3D du mod** généré en Python (comme le pistolet), dessiné par `Render3DItem`, ou posé comme un gros objet ⏳ B | aucune tuile du jeu ne s'en approche |
 | Lueurs vertes, projecteurs | lumières du jeu (`IsoLightSource`) | la nuit, seule une vraie lumière se voit |
-| Fumée | fumée des feux du jeu, ou particules dessinées comme le feu des dragons | — |
+| Fumée | fumée des feux du jeu, ou particules dessinées par le mod | — |
 | Sol brûlé, sillon | tuiles du jeu (planche `floors_burnt_01`) | elles existent |
-| Arbres couchés | arbres calcinés du jeu (déjà utilisés par le feu des dragons) et bûches posées au sol | — |
+| Arbres couchés | arbres calcinés du jeu et bûches posées au sol | — |
 | Cordon | tuiles et objets du jeu : tentes (`location_military_tent_01`), décor militaire (`location_military_generic_01`), barbelés et sacs de sable (objets `BarbedWire`, `Sandbag` ; tuiles exactes à trouver ⏳ B), caisses militaires (meubles), projecteurs, groupe électrogène (`Generator`) | le jeu a tout ce qu'il faut |
 | Brancard et drap | `Mov_Gurney` du jeu ; drap : petit modèle 3D, ou un drap du jeu posé dessus | — |
 | Fragments de coque | objets du mod posés au sol (petit modèle 3D), ramassables | — |
@@ -341,7 +341,7 @@ d'attache pour la main), avec une nouvelle texture.
 ### 7.6 Icônes des nouveaux objets
 
 Même style que les icônes du mod : 32 × 32, rendues depuis le modèle 3D quand l'objet en a un, sinon dessinées
-pixel par pixel comme les papiers de Dragon Bloodline. Contour sombre, et le vert comme seul accent.
+pixel par pixel comme les papiers d'un autre mod du même auteur. Contour sombre, et le vert comme seul accent.
 
 | Objet | Icône |
 |---|---|
@@ -389,7 +389,7 @@ Tous synthétisés en Python, comme les autres sons du mod :
 
 - Dépôts (lecture seule) :
   - `RetroRayGun/README.md`, `CHANGELOG.md` (0.2.8), `docs/images/rendu_pistolet.png`, `icone_pistolet.png` ;
-  - `DragonBloodline/README.md` (rendu `Render3DItem`, lumière des objets 3D, objets de l'histoire, conseils
+  - README d'un autre mod du même auteur (rendu `Render3DItem`, lumière des objets 3D, objets de l'histoire, conseils
     d'écran de chargement) ;
   - le début des README de `PlasmaSaber` et de `KnoxParachute`.
 - Fichiers du jeu installé (42.22.2), en lecture seule. Le jeu, Java et le décompilateur n'ont jamais été

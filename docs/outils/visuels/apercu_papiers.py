@@ -1,5 +1,5 @@
 """Planches de choix des icônes des papiers de l'histoire (une par style + une comparaison), d'après
-DragonBloodline/docs/outils/icones/apercu.py. Chaque planche : icônes x4 (pixels nets) avec leur nom ; taille réelle
+un outil d'un autre mod du même auteur. Chaque planche : icônes x4 (pixels nets) avec leur nom ; taille réelle
 32 px (zoom de l'inventaire) et 16 px (liste par défaut : ISInventoryPane dessine l'icône en min(hauteur de ligne - 2,
 32), ligne = max(18, police) x zoom) ; 16 px agrandi x4 ; deux inventaires imités. Aucune image du jeu.
     python3 -I -B apercu_papiers.py <dossier icones_papiers> <dossier planches>"""

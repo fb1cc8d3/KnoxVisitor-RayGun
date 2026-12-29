@@ -3,7 +3,7 @@
 Agent A, 29/11/2026. Jeu 42.22.2. Lecture seule : aucun dépôt modifié.
 Abréviations : `media/` = `~/Library/Application Support/Steam/steamapps/common/ProjectZomboid/Project Zomboid.app/Contents/Java/media/` ;
 « moyen n° X » = la ligne X du tableau « Comment un mod peut raconter une histoire » de
-`DragonBloodline/docs/recherche/11_univers_histoire.md` § 3 (2 = conseil de chargement, 3 = description d'objet,
+la recherche « univers et histoire » d'un autre mod du même auteur (hors dépôt), § 3 (2 = conseil de chargement, 3 = description d'objet,
 4 = objet lisible, 5 = prospectus, 6 = VHS/CD, 8 = radio en Lua / AEBS, 9 = carte annotée + cachette, 10 = scène dans
 le monde) ; ⏳ = pas vérifié.
 
@@ -641,7 +641,7 @@ rapport de faisabilité B) ; (5) plus tard, Junior, et la piste du Docteur Mardi
   des zombies, il n'arrête pas l'épidémie) ; pas de messages de 20 lignes (3 à 6 lignes, comme les papiers du jeu) ;
   garder un fond triste sous chaque blague.
 - **Multijoueur** : tout objet de l'histoire doit naître sur le serveur (butin, scène du crash, cachette) ; les lignes
-  radio écrites en Lua sont dans la langue du serveur (⏳), comme noté pour Dragon Bloodline.
+  radio écrites en Lua sont dans la langue du serveur (⏳), comme noté pour un autre mod du même auteur.
 
 ## 8. Sources consultées
 
@@ -649,7 +649,7 @@ rapport de faisabilité B) ; (5) plus tard, Junior, et la piste du Docteur Mardi
   0.2.8), `mod/workshop.txt`, `mod/Contents/mods/RetroRayGun/42/mod.info`,
   `…/42/media/lua/shared/Translate/{FR,EN}/{ItemName,Tooltip,Recipes,Sandbox}.json`,
   `…/42/media/scripts/RetroRayGun/RRG_Items.txt` (types et infobulles).
-- Autre mod du même auteur : `DragonBloodline/docs/recherche/11_univers_histoire.md` (§ 2 canon, § 3 moyens de
+- Autre mod du même auteur (hors dépôt) : recherche « univers et histoire » (§ 2 canon, § 3 moyens de
   raconter, § 7 pièges) ; `PlasmaSaber/README.md` (en-tête, pour éviter un croisement involontaire).
 - Jeu (`media/`) : `lua/shared/Translate/EN/Recorded_Media.json` (*Strangely True* S2.01, S2.02, S2.04 « The
   Louisville Lights », S2.05 ; VHS « conspiracy crap??? » ; *The Thompsons* ; *The Omega Department*),

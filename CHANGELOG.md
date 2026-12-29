@@ -594,8 +594,8 @@ leur nom dans la liste des mods du jeu. Changent : `mod.info` (`name`), la page 
 (`Sandbox_RetroRayGun`, FR et EN), le titre et la liste des mods liés de `workshop.txt`, le README. Ne changent pas :
 le Mod ID `RetroRayGun`, les objets et leurs noms (« Pistolet à rayons »), donc une partie existante garde tout.
 
-- ✅ 0.4.1 : se charge sans erreur (01/12/2026, solo, `-debug`, avec Knox Visitor, Ray Saber, Ray Generator, Dragon
-  Bloodline et Knox Parachute ; `console.txt`).
+- ✅ 0.4.1 : se charge sans erreur (01/12/2026, solo, `-debug`, avec Knox Visitor, Ray Saber, Ray Generator,
+  Knox Parachute et un autre mod ; `console.txt`).
 - ⏳ 0.4.2 : le nom « Knox Retro Ray Gun » dans la liste des mods et sur la page d'options.
 - Bancs : `lua dev/test_effect.lua` 16 cas ✅ ; `check_readme` 0 erreur ✅.
 

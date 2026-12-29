@@ -348,6 +348,6 @@ Le jeu affiche le mod dans sa langue ; une phrase qui manque reste en anglais. V
 - **Retirer le mod** : les objets du mod disparaissent de la partie ; les cadavres squelettes restent des squelettes,
   car c'est un état du jeu de base (⏳ pas testé). Faire une copie de la sauvegarde avant.
 - **Autres mods** : testé en même temps que le mod Ray Saber (alors appelé Plasma Saber), sans conflit (jusqu'à la
-  0.2.8). Chargé sans erreur avec les quatre autres mods de la série et Dragon Bloodline (essai de la 0.4.1, le
+  0.2.8). Chargé sans erreur avec les quatre autres mods de la série et un autre mod (essai de la 0.4.1, le
   2026-12-01) ; essai de la 0.5.1 dans une partie de Knox Visitor (2026-12-04).
 - **Pour jouer à plusieurs**, tout le monde doit avoir la même version (`modversion` dans `mod.info`).

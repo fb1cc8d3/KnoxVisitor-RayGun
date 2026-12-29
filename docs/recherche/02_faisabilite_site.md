@@ -14,7 +14,7 @@ Recherche en lecture seule, faite le 29/11/2026. Je n'ai modifié aucun dépôt 
 | 1. Scène posée en Lua (objets, sol brûlé, caisses, cadavres, zombies en tenue, fumée) | **Oui**, uniquement avec des appels du jeu vérifiés | petit à moyen | le serveur crée, le jeu envoie tout aux joueurs, tout est sauvegardé par le serveur | **base de tout** |
 | 2a. Soucoupe en 3D comme **« véhicule » épave** (comme les voitures brûlées) | Oui (V pour le rendu et la création) | moyen | le serveur crée et sauvegarde le véhicule, chaque joueur le voit | **le plus sûr pour une grosse soucoupe** |
 | 2b. Soucoupe en 3D comme **objet du monde** (`setSpriteModelName`, nouveauté B42) | Oui en principe (V pour la sauvegarde et l'envoi), rendu d'un grand modèle **D** | petit à moyen | comme un objet posé | à essayer en premier test, très propre si le rendu tient |
-| 2c. `Render3DItem` (le dragon de Dragon Bloodline) | Oui (V) | moyen | dessin local à chaque joueur, rien de sauvegardé | pour les **effets** (traînée dans le ciel, lumières qui tournent), pas pour l'épave |
+| 2c. `Render3DItem` (déjà utilisé par un autre mod du même auteur) | Oui (V) | moyen | dessin local à chaque joueur, rien de sauvegardé | pour les **effets** (traînée dans le ciel, lumières qui tournent), pas pour l'épave |
 | 2d. Tuiles dessinées par le mod (pack de tuiles) | Oui, mais avec TileZed + cartes de profondeur B42 | gros | comme des tuiles du jeu | **non** pour l'instant |
 | 3. Vraie carte (cellule ajoutée, WorldEd) | Oui techniquement | **très gros** | les joueurs doivent tous avoir la carte ; seulement pour les nouvelles parties | **non : trop lourd** |
 | 4. Histoires au hasard du jeu (`RandomizedZoneStory`…) | **Non** pour en créer une nouvelle (écrites en Java) | — | — | on réutilise leur **boîte à outils** (`getRandomizedWorldBase()`) |
@@ -135,8 +135,8 @@ avant d'y aller, le problème ne se pose presque pas.
 ## 2. La soucoupe en 3D
 
 Le Mac de l'utilisateur n'a pas Blender. Le mod sait déjà fabriquer un modèle en Python pur (`make_model.py` →
-`RayGun.x`), et Dragon Bloodline écrit des `.glb` (`make_dragon3d.py`). Le jeu lit les fichiers `.fbx`, `.glb` et `.x`
-(V, `DragonBloodline/docs/recherche/02_formats_et_supports_3D.md` § 1). Règles à respecter : un seul maillage, une seule
+`RayGun.x`), et un autre mod du même auteur écrit des `.glb`. Le jeu lit les fichiers `.fbx`, `.glb` et `.x`
+(V, recherche sur les formats 3D de cet autre mod, § 1). Règles à respecter : un seul maillage, une seule
 texture PNG par modèle ; la texture intégrée au fichier est ignorée.
 
 ### 2a. Une épave-véhicule (comme les voitures brûlées du jeu)
@@ -154,7 +154,7 @@ texture PNG par modèle ; la texture intégrée au fichier est ignorée.
 - Il ne faut pas mettre l'épave dans les listes d'apparition des véhicules : elle n'apparaît alors jamais ailleurs.
 - Si son nom contient « Burnt » ou « Smashed », le jeu propose « Enlever l'épave » au chalumeau (V, `ISVehicleMenu.lua:619`).
   C'est à choisir : en faire une épave démontable, ou la laisser comme un monument.
-- **Ce que voit le joueur (V, recherche Dragon Bloodline § 2) :**
+- **Ce que voit le joueur (V, même recherche, § 2) :**
   - un vrai modèle 3D, redessiné à chaque image (pas d'image mise en cache, donc pas de modèle coupé au bord d'un
     morceau de carte) ;
   - une vraie profondeur, une ombre au sol (`shadowExtents`) et le brouillard ;
@@ -207,10 +207,10 @@ texture PNG par modèle ; la texture intégrée au fichier est ignorée.
 - **Premier test conseillé :** une caisse et un modèle simple, en mode debug, de jour, de nuit, au bord d'un morceau de
   carte, en multijoueur avec deux ordinateurs.
 
-### 2c. `Render3DItem` (le dragon de Dragon Bloodline)
+### 2c. `Render3DItem` (déjà utilisé par un autre mod du même auteur)
 
 - `Render3DItem(objet, case, x, y, z, rotation)` appelé dans `Events.RenderOpaqueObjectsInWorld` dessine le modèle
-  d'un objet caché, n'importe où, à chaque image (V, recherche Dragon Bloodline § 3, option 1).
+  d'un objet caché, n'importe où, à chaque image (V, recherche sur les formats 3D, § 3, option 1).
 - C'est un dessin **local** : rien n'est sauvegardé ni partagé. Il faut l'option « objets au sol en 3D » ; sinon le jeu
   dessine une icône 2D. Seule la rotation horizontale se dessine sûrement en 3D.
 - **Utile pour :** la traînée verte qui traverse le ciel pendant l'événement, une soucoupe « mère » qui passe au loin,
@@ -223,7 +223,7 @@ texture PNG par modèle ; la texture intégrée au fichier est ignorée.
   posés au sol par `AddWorldInventoryItem`. Le joueur les voit en 3D et peut **les ramasser**, ce qui sert le lore et
   peut servir de matière pour une recette.
 - Le mod fait déjà ainsi pour ses cellules (modèle `Base.Battery`, texture du mod).
-- C'est dessiné dans l'image du morceau de carte (V, recherche DBL § 2) : bien pour des petites pièces.
+- C'est dessiné dans l'image du morceau de carte (V, recherche sur les formats 3D, § 2) : bien pour des petites pièces.
 
 ### 2e. Des tuiles dessinées par le mod
 
@@ -424,7 +424,7 @@ contient le pistolet.
 5. Côté client : lueur verte (`IsoLightSource`) près de l'épave, texte de direction (option « aide »), traînée dans le
    ciel avec `Render3DItem` (facultatif, seulement si l'option 3D est active).
 6. Chaîne radio dynamique avec 3-4 messages traduits.
-7. Banc d'essai hors jeu serveur/clients séparés (modèle : `DragonBloodline/tests/sim_mp.lua`).
+7. Banc d'essai hors jeu serveur/clients séparés (modèle : le banc multijoueur d'un autre mod du même auteur).
 
 **Coût :** moyen, 3 à 5 séances de travail et 2-3 tests en jeu, dont un à deux ordinateurs.
 
@@ -515,7 +515,7 @@ marque protégée (voir les rapports A et C).
   - données : `clothing/clothing.xml`, `tile_definitions/newtiledefinitions.tiles.txt`, `spriteModels.txt`,
     `scripts/generated/vehicles/burntAndSmashedVehicles/burntvehicles.txt`.
 - **Recherches de l'utilisateur :** `references/multijoueur.md` du skill `pz-mod-docs` (hors dépôt) ;
-  `~/Documents/Dev/Repo/Projet/DragonBloodline/docs/recherche/02_formats_et_supports_3D.md` ; `docs/modele3d.md` ;
+  recherche sur les formats 3D d'un autre mod du même auteur (hors dépôt) ;
   code du mod `RetroRayGun/mod/.../RRG_ClientFX.lua`, `RRG_Loot.lua`.
 - **Mods du Workshop** (lecture seule) : 3813908957, 3816856700, 3745718141, 3725311427, 3628736763, 3543229299,
   3171167894, 2886833398.
