@@ -4,6 +4,35 @@ Chaque version correspond à une itération : modifications, puis test en jeu. L
 
 Légende des tests : ✅ vérifié en jeu · ❌ problème trouvé · ⏳ pas encore testé
 
+## 0.5.11 — 31/12/2026 (fichiers Blender du dépôt)
+
+Rien ne change en jeu : le mod, ses modèles et ses textures sont les mêmes qu'en 0.5.10. Cette version ne touche que deux
+fichiers de travail du dépôt, qui ne sont pas dans le mod envoyé sur le Workshop. Depuis la 0.5.0, les deux fichiers Blender du
+pistolet de 1954 gardaient le chemin du dossier personnel de la machine qui les avait faits.
+
+### Ce qui change pour les joueurs
+- Rien. Le dossier `mod/` ne change que par son numéro de version.
+
+### Technique
+- `dev/blender/pistolet1954.blend` et `pistolet1954_inacheve.blend` : réenregistrés sans ce chemin. Blender écrit le dossier de son
+  navigateur de fichiers dans le `.blend`, et le fichier est compressé : `grep` ne le voyait pas. Maillages, UV, matières et
+  texture liée sont identiques ; seule une image de cuisson vide, que rien n'utilisait, n'y est plus.
+- `dev/blender/pistolet1954.py` : `save_blend` vide ce dossier avant d'enregistrer, et n'écrit plus de copie `.blend1`. Contrôle :
+  `zstd -dc dev/blender/pistolet1954.blend | strings | grep -c /Users/` donne 0 ([docs/developper.md](docs/developper.md)).
+- Rejoué dans Blender 5.3 : le nouveau script écrit les mêmes `.x` et les mêmes mesures qu'un second passage de l'ancien, à l'octet
+  près. L'ancien script ne donne pas deux fois le même résultat : la couverture UV varie à la troisième décimale, et la cuisson de
+  Cycles a son bruit. Les modèles et les textures du mod n'ont donc pas été refaits.
+
+### Tests en jeu
+- ✅ 31/12/2026, jeu 42.23.0, banc de pz-modkit, filmé, avec le reste de la série Knox et Deadhide : solo, serveur dédié à deux et
+  partie hébergée. La 0.5.11 est chargée sur le serveur et dans chaque jeu. Le pistolet à rayons est donné, pris en main et
+  rechargé ; on le voit dans les mains et le joueur vise avec. Un tir en l'air fait passer les munitions de 8 à 7. Aucune erreur Lua
+  du mod.
+- ⏳ Pas de vrai tir sur un zombie : la souris n'était pas sur la fenêtre du jeu, et le banc ne la bouge pas. Le code du mod n'a pas
+  changé depuis la 0.5.10, dont les tirs ont été vus en jeu le 29/12/2026 dans les trois modes.
+- Bancs hors jeu : `test_effect.lua` 21 cas, `test_1954.lua` 24 cas, `test_volume.lua` 12 sons, `mutations_1954.py` 79 / 79.
+  pz-modkit 0.5.172 : les mêmes trois notes qu'en 0.5.10, sans erreur ni avertissement.
+
 ## 0.5.10 — 28/12/2026 (à deux sur le même zombie)
 
 ### Ce qui change pour les joueurs

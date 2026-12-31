@@ -23,7 +23,7 @@ cette page disaient 46, sans les 2 mutations de fichiers.
 - `lua dev/test_effect.lua` doit passer (21 cas) ;
 - `lua dev/test_1954.lua` doit passer (24 cas) ;
 - `lua dev/test_volume.lua` doit passer ;
-- `python3 -I -B dev/mutations_1954.py` : les 74 mutations doivent être tuées (un des deux bancs échoue sur chacune) ;
+- `python3 -I -B dev/mutations_1954.py` : les 79 mutations doivent être tuées (un des deux bancs échoue sur chacune) ;
 - `python3 -I -B <skill pz-mod-docs>/scripts/kahlua_limits.py mod` : aucune fonction au-dessus de 200 locales ;
 - `python3 -I -B <skill pz-mod-docs>/scripts/check_translations.py . --game "<dossier Java du jeu>"` ;
 - les appels Lua sont vérifiés contre Umbrella et contre les fonctions de base du jeu (Kahlua et `stdlib.lua`) ;
@@ -34,6 +34,9 @@ Le 2026-12-05, sur la 0.5.2 : `test_effect.lua` 19 cas OK, `test_1954.lua` 21 ca
 tuées.
 Le 2026-12-17, sur la 0.5.6 : `test_effect.lua` 20 cas OK, `test_1954.lua` 21 cas OK, `mutations_1954.py` 65 / 65
 tuées.
+Le 2026-12-31, sur la 0.5.11 : `test_effect.lua` 21 cas OK, `test_1954.lua` 24 cas OK, `test_volume.lua` OK,
+`mutations_1954.py` 79 / 79 tuées. En jeu (42.23.0, solo, dédié, hébergé) : version chargée partout, pistolet rechargé,
+tir en l'air compté, aucune erreur Lua ; pas de vrai tir sur un zombie (souris hors de la fenêtre du jeu).
 
 ## État des essais en jeu
 

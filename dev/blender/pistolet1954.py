@@ -462,6 +462,25 @@ def calage_m9(ob, path):
     bpy.data.objects.remove(ref)
 
 
+def save_blend(path):
+    """Enregistre le .blend (compressé, sans copie .blend1) sans dossier personnel dedans.
+
+    L'interface de départ de Blender (--factory-startup) a un navigateur de fichiers dans l'atelier « Shading » ; son
+    dossier est celui de l'utilisateur, et Blender l'écrit dans le .blend (vu le 31/12/2026 : le chemin du dossier
+    personnel dans les deux .blend du dépôt depuis la 0.5.0). Le champ est un tampon de taille fixe : une chaîne plus
+    courte laisse la fin de l'ancienne derrière son zéro ; on l'écrase d'abord en entier, puis on le vide.
+    Contrôle : zstd -dc dev/blender/<fichier>.blend | strings | grep -c /Users/  (doit donner 0).
+    """
+    for sc in bpy.data.screens:
+        for a in sc.areas:
+            for sp in a.spaces:
+                if sp.type == "FILE_BROWSER" and sp.params:
+                    sp.params.directory = b"/" * 1000
+                    sp.params.directory = b"//"
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
+
+
 # ------------------------------------------------------------------ principal
 def do_state(state, rendus=True):
     e = ETATS[state]
@@ -475,7 +494,7 @@ def do_state(state, rendus=True):
     res = mesures(V, F, ob)
     res.update({"texture": "%dx%d" % (TEX, TEX), "couverture_uv": round(cov, 3),
                 "texels_par_unite": round(texel_density(ob)), "pieces": len(info)})
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, e["blend"] + ".blend"), compress=True)
+    save_blend(os.path.join(HERE, e["blend"] + ".blend"))
     print("[pistolet1954] %s : %d triangles, uv %.2f, %d px/unite, x %s" % (
         nom, res["triangles"], cov, res["texels_par_unite"], os.path.relpath(xpath, ROOT)))
     if not rendus:

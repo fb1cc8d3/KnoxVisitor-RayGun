@@ -88,6 +88,12 @@ Le premier écrit `RayPistol1954.x`, `RayPistol1954Unfinished.x`, leurs textures
 (`Item_RRG_RayPistol1954*.png`) et les images `rendu_pistolet1954.png` et `pistolet1954_au_sol.png`. Jamais `-y` ni
 `--enable-autoexec`.
 
+Les deux `.blend` ne gardent pas le dossier personnel de la machine qui les a faits. Blender l'écrit dans le fichier,
+car c'est le dossier de son navigateur de fichiers : `save_blend` le vide avant d'enregistrer (0.5.11). Le fichier est
+compressé, donc `grep` ne le voit pas. Contrôle :
+`zstd -dc dev/blender/pistolet1954.blend | strings | grep -c /Users/` doit donner 0, de même pour
+`pistolet1954_inacheve.blend`.
+
 Les fichiers de la 0.3.0 (pistolet de politesse, son icône, icônes des papiers) ne sont plus dans ce mod depuis la
 0.4.0. Leurs outils restent dans [docs/outils/visuels/](outils/visuels/README.md), pour l'historique : ils refont les
 fichiers du tag `v0.3.0`.
